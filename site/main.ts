@@ -146,7 +146,7 @@ function openSettings(open: boolean): void {
   find<HTMLElement>('[data-do="settings"]')?.focus();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   find(".astro-panel form")?.animate({ opacity: [0, 1] }, { duration: 250, easing: "ease" });
-  find('[data-do="settings"] svg')?.animate({ transform: [`rotate(${open ? -90 : 90}deg)`, "none"] }, { duration: 400, easing: "ease" });
+  find('[data-do="settings"] svg')?.animate([{ transform: open ? "none" : "rotate(90deg)" }], { duration: 400, easing: "ease" });
 }
 
 root.addEventListener("submit", (e) => {

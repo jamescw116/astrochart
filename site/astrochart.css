@@ -1,4 +1,4 @@
-/*! astrochart.css 0.2.2 (2026-12-31). MIT License, Copyright (c) 2026 jamescw116.
+/*! astrochart.css 0.2.3 (2026-12-31). MIT License, Copyright (c) 2026 jamescw116.
    Generated: changes made here are lost with the next version. How to use it: contract.md */
 .astro {
   --astro-info: light-dark(#1f5fbf, #7fb0ff);
@@ -223,6 +223,20 @@
   .astro-list { margin-inline: -6px; }
   .astro-list > li > button { min-height: 44px; }
 }
+/* What both astrochart and AstroLLM have */
+/* What is in the panel, and at the end of that line a button that puts something else in it: how far an aspect may be off */
+.astro-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin: -8px -9px 12px 0; }
+.astro-head > h2 { margin: 0; font-size: 1.07em; font-weight: 600; }
+.astro-gear > .astro-icon { width: 19px; height: 19px; transition: transform 0.4s; }
+.astro-gear[aria-pressed="true"] > .astro-icon { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .astro-gear > .astro-icon { transition: none; } }
+/* The same button in the corner, without such a line: too close to the fields, only until astrochart has the line */
+.astro-panel { position: relative; }
+.astro-panel > .astro-corner { position: absolute; inset-block-start: 6px; inset-inline-end: 8px; }
+.astro-title { margin: 0; padding-inline-end: 32px; font-size: 1.07em; font-weight: 600; }
+.astro-orbs { display: grid; gap: 8px; }
+.astro-orb { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 8px; }
+.astro-orb > label { white-space: normal; }
 /* What only astrochart has */
 .astro { color-scheme: light dark; --astro-asteroid: light-dark(#6d4a9c, #bfa3ea); --astro-point: light-dark(#59617c, #a4aac2); --astro-star: light-dark(#8a6420, #e3bd70); }
 .astro[data-scheme="light"] { color-scheme: light; }
@@ -245,13 +259,6 @@
 .astro-page > main > .astro-alert { margin-bottom: 12px; }
 .astro:has(.astro-page > main > .astro-alert) { --astro-high: max(400px, 100dvh - 271px); }
 .astro-panel .astro-check { min-height: 26px; }
-/* A button in the corner of the panel, which puts something else in it: how far an aspect may be off */
-.astro-panel { position: relative; }
-.astro-panel > .astro-corner { position: absolute; inset-block-start: 6px; inset-inline-end: 8px; }
-.astro-title { margin: 0; padding-inline-end: 32px; font-size: 1.07em; font-weight: 600; }
-.astro-orbs { display: grid; gap: 8px; }
-.astro-orb { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 8px; }
-.astro-orb > label { white-space: normal; }
 /* Two lists beside the wheel, 17 rows as high as it is. With one of them open they scroll by themselves, and not the page */
 .astro-lists h2 { margin: 14px 0 2px; padding-inline-start: 10px; color: var(--astro-muted); font-size: 0.93em; font-weight: 600; line-height: 20px; }
 .astro-lists h2:first-child { margin-top: 0; }

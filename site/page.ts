@@ -85,14 +85,17 @@ const alertBox = (kind: "warning" | "error", title: string, hint: string, more =
 function orbsPart({ lang, orbs }: AppState): string {
   const w = WORDS[lang], names: Record<OrbKey, string> = { ...w.kind, far: w.orbFar, others: w.orbOthers };
   const row = (key: OrbKey) => `<div class="astro-orb"><label class="astro-named" for="orb-${key}">${key === "far" || key === "others" ? "" : glyph(key)}${esc(names[key])}</label><input class="astro-input astro-md" id="orb-${key}" name="${key}" type="number" inputmode="decimal" min="0" max="${MOST_ORB}" step="0.5" value="${orbs[key]}"><span aria-hidden="true">°</span></div>`;
-  return `<form aria-label="${esc(w.orbs)}" data-form="orbs" novalidate><div class="astro-field"><h2 class="astro-title">${esc(w.orbs)}</h2><div class="astro-hint">${esc(w.orbsHint)}</div></div>`
+  return `<form aria-label="${esc(w.orbs)}" data-form="orbs" novalidate><div class="astro-field"><div class="astro-hint">${esc(w.orbsHint)}</div></div>`
     + `<div class="astro-orbs">${ORBS.slice(0, -2).map(row).join("")}</div>`
     + `<div class="astro-orbs"><div class="astro-hint">${esc(w.orbMost)}</div>${ORBS.slice(-2).map(row).join("")}</div>`
     + `<div class="astro-send"><button class="astro-button astro-lg astro-button-primary" type="submit">${esc(w.done)}</button><button class="astro-button astro-lg astro-button-quiet" type="button" data-do="defaults">${esc(w.defaults)}</button></div></form>`;
 }
 
 /** What is in the panel: the form, or the orbs, and the button that changes between them. */
-export const panelPart = (state: AppState): string => `<button class="astro-button astro-md astro-button-quiet astro-icon-button astro-corner" type="button" data-do="settings" aria-pressed="${state.settings === true}" aria-label="${esc(WORDS[state.lang].orbs)}" title="${esc(WORDS[state.lang].orbs)}">${icon("gear")}</button>${state.settings ? orbsPart(state) : formPart(state)}`;
+export function panelPart(state: AppState): string {
+  const w = WORDS[state.lang];
+  return `<div class="astro-head"><h2>${esc(state.settings ? w.orbs : w.form)}</h2><button class="astro-button astro-md astro-button-quiet astro-icon-button astro-gear" type="button" data-do="settings" aria-pressed="${state.settings === true}" aria-label="${esc(w.orbs)}" title="${esc(w.orbs)}">${icon("gear")}</button></div>${state.settings ? orbsPart(state) : formPart(state)}`;
+}
 
 function formPart({ lang, form, clock, which = "first", failed }: AppState): string {
   const w = WORDS[lang], at = LANGS.indexOf(lang);
