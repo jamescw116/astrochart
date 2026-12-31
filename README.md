@@ -36,6 +36,7 @@ houseOf(sun.lon, chart.houses.cusps);    // 9
 | `houses` | `P` Placidus, `K` Koch, `O` Porphyry, `R` Regiomontanus, `C` Campanus, `E` Equal, `W` Whole Sign |
 | `asteroids`, `stars` | `false` leaves them out |
 | `aspects` | Other orbs than `DEFAULT_ASPECT_RULES` |
+| `dignities` | Other domiciles and exaltations than `DEFAULT_DIGNITY_RULES`, which are those of Ptolemy |
 
 | Given back | |
 |---|---|
@@ -43,6 +44,7 @@ houseOf(sun.lon, chart.houses.cusps);    // 9
 | `stars` | Algol, Aldebaran, Sirius, Regulus, Arcturus, Antares, Vega, Fomalhaut |
 | `houses` | Twelve cusps, ascendant and midheaven |
 | `aspects` | Which, between whom, how far off, and whether applying or separating |
+| `receptions` | Mutual receptions: between whom, through what, and whether they help. `dignitiesOf` says how one planet stands in a sign |
 
 ## Good to know
 

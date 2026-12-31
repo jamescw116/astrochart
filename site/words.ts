@@ -1,5 +1,5 @@
 // The words of the site. The package itself has none.
-import type { AspectKind, BodyKey, HouseSystem, SignKey, StarKey } from "../src/types.ts";
+import type { AspectKind, BodyKey, Dignity, HouseSystem, SignKey, StarKey } from "../src/types.ts";
 
 export const LANGS = ["zh-Hant", "zh-Hans", "en"] as const;
 export type Lang = (typeof LANGS)[number];
@@ -12,6 +12,7 @@ export interface Words {
   wheel: string; larger: string; smaller: string; whole: string;
   planets: string; others: string; stars: string; aspects: string; noAspects: string; retrograde: string; retrogradeShort: string;
   body: string; position: string; house: string; speed: string; begins: string; aspect: string; off: string; phase: string; applying: string; separating: string;
+  dignity: string; receptions: string; helps: string; hinders: string; standing: Record<Dignity, string>;
   easy: string; tense: string; joined: string;
   codeHint: string; copy: string; copied: string;
   twice: string; twiceHint: string; first: string; second: string; skipped: string; skippedHint: string; poles: string; polesHint: string;
@@ -30,6 +31,7 @@ export const WORDS: Record<Lang, Words> = {
     wheel: "星盤圖", larger: "放大", smaller: "縮小", whole: "顯示整個星盤",
     planets: "行星", others: "小行星及計算點", stars: "恆星", aspects: "相位", noAspects: "沒有相位", retrograde: "逆行", retrogradeShort: "逆",
     body: "星體", position: "位置", house: "宮位", speed: "每日移動", begins: "宮頭", aspect: "相位", off: "差距", phase: "狀態", applying: "入相", separating: "出相",
+    dignity: "廟旺落陷", receptions: "互融", helps: "吉", hinders: "凶", standing: { domicile: "廟", exaltation: "旺", detriment: "陷", fall: "落" },
     easy: "和諧", tense: "緊張", joined: "合相",
     codeHint: "以下程式碼會排出同一個星盤。", copy: "複製", copied: "已複製",
     twice: "這個時間出現過兩次", twiceHint: "當晚夏令時間結束，時鐘撥慢了一小時。請選擇是哪一次。", first: "第一次（夏令時間）", second: "第二次（標準時間）",
@@ -50,6 +52,7 @@ export const WORDS: Record<Lang, Words> = {
     wheel: "星盘图", larger: "放大", smaller: "缩小", whole: "显示整个星盘",
     planets: "行星", others: "小行星及计算点", stars: "恒星", aspects: "相位", noAspects: "没有相位", retrograde: "逆行", retrogradeShort: "逆",
     body: "星体", position: "位置", house: "宫位", speed: "每日移动", begins: "宫头", aspect: "相位", off: "差距", phase: "状态", applying: "入相", separating: "出相",
+    dignity: "庙旺落陷", receptions: "互融", helps: "吉", hinders: "凶", standing: { domicile: "庙", exaltation: "旺", detriment: "陷", fall: "落" },
     easy: "和谐", tense: "紧张", joined: "合相",
     codeHint: "以下代码会排出同一个星盘。", copy: "复制", copied: "已复制",
     twice: "这个时间出现过两次", twiceHint: "当晚夏令时结束，时钟拨慢了一小时。请选择是哪一次。", first: "第一次（夏令时）", second: "第二次（标准时间）",
@@ -70,6 +73,7 @@ export const WORDS: Record<Lang, Words> = {
     wheel: "Chart wheel", larger: "Larger", smaller: "Smaller", whole: "Show the whole wheel",
     planets: "Planets", others: "Asteroids and points", stars: "Fixed stars", aspects: "Aspects", noAspects: "No aspects", retrograde: "Retrograde", retrogradeShort: "R",
     body: "Body", position: "Position", house: "House", speed: "A day", begins: "Begins at", aspect: "Aspect", off: "Off by", phase: "Phase", applying: "Applying", separating: "Separating",
+    dignity: "Dignity", receptions: "Mutual receptions", helps: "Helps", hinders: "Hinders", standing: { domicile: "Domicile", exaltation: "Exaltation", detriment: "Detriment", fall: "Fall" },
     easy: "Flowing", tense: "Tense", joined: "Together",
     codeHint: "This code works out the same chart.", copy: "Copy", copied: "Copied",
     twice: "This time happened twice", twiceHint: "Summer time ended that night and clocks went back an hour. Choose which one you mean.", first: "The first (summer time)", second: "The second (standard time)",

@@ -1,6 +1,7 @@
 import { houseOf, inSign, signOf } from "../src/angles.ts";
+import { dignitiesOf } from "../src/dignity.ts";
 import { HOUSE_SYSTEMS, PLANETS } from "../src/types.ts";
-import type { Aspect, BodyKey, Chart, HouseSystem, PlacedBody } from "../src/types.ts";
+import type { Aspect, BodyKey, Chart, Dignity, HouseSystem, PlacedBody } from "../src/types.ts";
 import { glyph } from "./glyphs.ts";
 import { esc, when } from "./html.ts";
 import { PLACES } from "./places.ts";
@@ -92,15 +93,18 @@ const table = (heads: string[], rows: string[][]) => `<table class="astro-table"
 const angle = (text: string) => `<span class="astro-angle">${text}</span>`;
 
 function factsPart({ lang, shown }: AppState): string {
-  const w = WORDS[lang], { bodies, stars, houses, aspects } = shown!.chart, named = (key: BodyKey) => `<span class="astro-named">${glyph(key)}${esc(w.bodies[key])}</span>`;
+  const w = WORDS[lang], { bodies, stars, houses, aspects, receptions } = shown!.chart, named = (key: BodyKey) => `<span class="astro-named">${glyph(key)}${esc(w.bodies[key])}</span>`;
   const place = (lon: number) => angle(`${signNamed(w, lon)} ${inSignText(lon)}`);
   const heads = [w.body, w.position, ...(houses ? [w.house] : []), w.speed];
   const rows = (of: PlacedBody[]) => of.map((b) => [angle(named(b.key) + retro(w, b)), place(b.lon), ...(houses ? [String(houseOf(b.lon, houses.cusps))] : []), angle(`${b.speed < 0 ? "−" : ""}${minutesOf(b.speed)}`)]);
-  const others = bodies.filter((b) => !isPlanet(b));
+  const others = bodies.filter((b) => !isPlanet(b)), stand = (all: Dignity[]) => esc(all.map((d) => w.standing[d]).join(w.standing.fall === "Fall" ? ", " : "、"));
+  const strong = bodies.flatMap((b) => { const all = dignitiesOf(b.key, signOf(b.lon)); return all.length ? [[named(b.key), signNamed(w, b.lon), stand(all)]] : []; });
   return `<div class="astro-facts">${card(w.planets, table(heads, rows(bodies.filter(isPlanet))))}`
     + (others.length ? card(w.others, table(heads, rows(others))) : "")
     + (houses ? card(`${w.houses}: ${w.system[houses.system]}`, table([w.house, w.begins], houses.cusps.map((c, i) => [esc(w.nth(i + 1)), place(c)]))) : "")
     + card(w.aspects, table([w.body, w.aspect, w.body, w.off, w.phase], aspects.map((a) => [named(a.between[0]), `<span class="astro-named">${glyph(a.kind)}${esc(w.kind[a.kind])}</span>`, named(a.between[1]), angle(minutesOf(a.off)), angle(phase(w, a))])))
+    + (strong.length ? card(w.dignity, table([w.body, w.position, w.dignity], strong)) : "")
+    + (receptions.length ? card(w.receptions, table([w.body, w.body, w.receptions], receptions.map((r) => [named(r.between[0]), named(r.between[1]), `${esc(r.helps ? w.helps : w.hinders)} (${stand(r.by[0])} / ${stand(r.by[1])})`]))) : "")
     + (stars.length ? card(w.stars, table([w.body, w.position], stars.map((s) => [`<span class="astro-named">${glyph("star")}${esc(w.star[s.key])}</span>`, place(s.lon)]))) : "") + `</div>`;
 }
 

@@ -2,6 +2,8 @@ import type { AsteroidData } from "./asteroids.ts";
 import { aspectsOf } from "./aspects.ts";
 import type { AspectRules } from "./aspects.ts";
 import { bodyAt, starsAt } from "./bodies.ts";
+import { receptionsOf } from "./dignity.ts";
+import type { DignityRules } from "./dignity.ts";
 import { housesAt } from "./houses.ts";
 import { FIRST_YEAR, LAST_YEAR, instantOf, momentOf } from "./time.ts";
 import { ASTEROIDS, PLANETS, POINTS } from "./types.ts";
@@ -22,13 +24,15 @@ export interface ChartRequest {
   asteroids?: boolean;
   stars?: boolean;
   aspects?: AspectRules;
+  /** For the mutual receptions. After Ptolemy when nothing is said. */
+  dignities?: DignityRules;
 }
 
 /** What `chartOf` needs for its asteroids. A page loads only the years it has to show. */
 export const asteroidsFor = async (tt: number): Promise<AsteroidData> => (tt < -36524.5 ? (await import("./data/asteroids-1600.ts")).data : (await import("./data/asteroids-1900.ts")).data);
 
 /** Works out a whole chart. */
-export async function chartOf({ time, zone, which, place, houses = "P", asteroids = true, stars = true, aspects }: ChartRequest): Promise<Chart> {
+export async function chartOf({ time, zone, which, place, houses = "P", asteroids = true, stars = true, aspects, dignities }: ChartRequest): Promise<Chart> {
   if (typeof time === "string" && zone === undefined) throw new TypeError("The time of a clock needs its zone");
   const moment = typeof time === "string" ? momentOf(time, zone!, which) : time, ms = moment.getTime();
   // A day more on both sides: what is still 1600 in one place is not yet in another
@@ -36,5 +40,5 @@ export async function chartOf({ time, zone, which, place, houses = "P", asteroid
   if (place && !(Math.abs(place.lat) <= 90 && Math.abs(place.lon) <= 180)) throw new RangeError(`No such place: ${place.lat}, ${place.lon}`);
   const instant = instantOf(moment), data = asteroids ? await asteroidsFor(instant.tt) : undefined;
   const bodies = [...PLANETS, ...(data ? ASTEROIDS : []), ...POINTS].map((key) => bodyAt(key, instant.tt, data));
-  return { bodies, stars: stars ? starsAt(instant.tt) : [], houses: place ? housesAt(instant, place, houses) : null, aspects: aspectsOf(bodies, aspects) };
+  return { bodies, stars: stars ? starsAt(instant.tt) : [], houses: place ? housesAt(instant, place, houses) : null, aspects: aspectsOf(bodies, aspects), receptions: receptionsOf(bodies, dignities) };
 }

@@ -3,6 +3,7 @@
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { aspectsOf } from "../src/aspects.ts";
+import { receptionsOf } from "../src/dignity.ts";
 import type { BodyKey, Chart, StarKey } from "../src/types.ts";
 import { app } from "../site/page.ts";
 import type { AppState } from "../site/page.ts";
@@ -16,7 +17,7 @@ const BODIES: [BodyKey, number, number][] = [
 const STARS: [StarKey, number][] = [["algol", 56.03], ["aldebaran", 69.65], ["sirius", 103.95], ["regulus", 149.69], ["arcturus", 204.1], ["antares", 249.62], ["vega", 285.18], ["fomalhaut", 333.72]];
 const cusps = [202.9768, 232.1658, 262.2619, 293.1175, 324.5167, 355.0831, 22.9768, 52.1658, 82.2619, 113.1175, 144.5167, 175.0831];
 const bodies = BODIES.map(([key, lon, speed]) => ({ key, lon, speed }));
-const chart: Chart = { bodies, stars: STARS.map(([key, lon]) => ({ key, lon })), houses: { system: "P", asked: "P", cusps, ascendant: cusps[0]!, midheaven: cusps[9]! }, aspects: aspectsOf(bodies) };
+const chart: Chart = { bodies, stars: STARS.map(([key, lon]) => ({ key, lon })), houses: { system: "P", asked: "P", cusps, ascendant: cusps[0]!, midheaven: cusps[9]! }, aspects: aspectsOf(bodies), receptions: receptionsOf(bodies) };
 const code = `import { chartOf } from "@jamescw116/astrochart";
 
 const chart = chartOf({

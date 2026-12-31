@@ -52,10 +52,22 @@ export interface Aspect {
   phase: "applying" | "separating";
 }
 
+export type Dignity = "domicile" | "exaltation" | "detriment" | "fall";
+
+/** Mutual reception. */
+export interface Reception {
+  between: readonly [BodyKey, BodyKey];
+  /** What the sign of the second is to the first, and the sign of the first to the second. */
+  by: readonly [Dignity[], Dignity[]];
+  /** Through domicile and exaltation. Otherwise through detriment and fall. */
+  helps: boolean;
+}
+
 export interface Chart {
   bodies: PlacedBody[];
   stars: PlacedStar[];
   /** Without a time or a place there are none. */
   houses: Houses | null;
   aspects: Aspect[];
+  receptions: Reception[];
 }
