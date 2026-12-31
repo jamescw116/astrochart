@@ -19,10 +19,9 @@ export const elementOf = (sign: SignKey): Element => ELEMENTS[SIGNS.indexOf(sign
 
 /** The number of the house, 1 to 12. */
 export const houseOf = (lon: number, cusps: readonly number[]): number => {
-  for (let i = 0; i < 12; i++) {
-    const from = cusps[i]!, wide = turn(cusps[(i + 1) % 12]! - from);
-    if (turn(lon - from) < wide) return i + 1;
-  }
+  // Beyond the polar circles the houses of Regiomontanus and Campanus can run backwards through the signs
+  const wide = (i: number, way: number) => turn(way * (cusps[(i + 1) % 12]! - cusps[i]!)), way = cusps.reduce((sum, _, i) => sum + wide(i, 1), 0) > 361 ? -1 : 1;
+  for (let i = 0; i < 12; i++) if (turn(way * (lon - cusps[i]!)) < wide(i, way)) return i + 1;
   return 12;
 };
 
