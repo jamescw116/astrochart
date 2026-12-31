@@ -1,0 +1,30 @@
+{
+  "name": "@jamescw116/astrochart",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Astrological charts for any moment, worked out in plain TypeScript: no server, no Swiss Ephemeris",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamescw116/astrochart.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node scripts/test.ts",
+    "check": "npm run typecheck && npm test",
+    "preview-pages": "node scripts/preview-pages.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "astronomy-engine": "^2.1.19"
+  }
+}
