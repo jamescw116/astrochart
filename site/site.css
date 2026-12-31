@@ -2,3 +2,10 @@
 body { margin: 0; font: 15px/1.5 system-ui, sans-serif; }
 /* The chart as text is to be read, not code: Chinese in a font for code looks bad on Windows */
 .astro .astro-code > pre, .astro .astro-code code { font-family: inherit; font-size: 1em; }
+/* The panel: a button in its corner, and the orbs. On a phone the empty wheel reaches below it, and would take the presses that are meant for the form */
+.astro .astro-panel { position: relative; z-index: 1; }
+.astro .site-gear { position: absolute; top: 6px; right: 8px; }
+.astro .site-title { margin: 0; padding-inline-end: 32px; font-size: 1.07em; font-weight: 600; }
+.astro .site-orbs { display: grid; gap: 8px; }
+.astro .site-orb { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 8px; }
+.astro .site-orb > label { white-space: normal; }

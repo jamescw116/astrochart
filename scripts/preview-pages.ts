@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { aspectsOf } from "../src/aspects.ts";
 import { receptionsOf } from "../src/dignity.ts";
 import type { BodyKey, Chart, StarKey } from "../src/types.ts";
+import { DEFAULT_ORBS } from "../site/orbs.ts";
 import { app } from "../site/page.ts";
 import type { AppState } from "../site/page.ts";
 import type { Lang } from "../site/words.ts";
@@ -20,7 +21,7 @@ const bodies = BODIES.map(([key, lon, speed]) => ({ key, lon, speed }));
 const chart: Chart = { bodies, stars: STARS.map(([key, lon]) => ({ key, lon })), houses: { system: "P", asked: "P", cusps, ascendant: cusps[0]!, midheaven: cusps[9]! }, aspects: aspectsOf(bodies), receptions: receptionsOf(bodies) };
 
 const form: AppState["form"] = { date: "1990-06-15", time: "14:30", noTime: false, place: "hong-kong", houses: "P", asteroids: true, stars: true };
-const base = (lang: Lang): AppState => ({ lang, scheme: "", form, tab: "chart" });
+const base = (lang: Lang): AppState => ({ lang, scheme: "", form, orbs: DEFAULT_ORBS, tab: "chart" });
 const shown = (lang: Lang, of = chart): NonNullable<AppState["shown"]> => ({ date: lang === "en" ? "15 June 1990" : "1990年6月15日", time: "14:30", clock: { date: "1990-06-15", time: "14:30" }, at: { lat: 22.3, lon: 114.167 }, place: lang === "en" ? "Hong Kong" : "香港", zone: "UTC+8", chart: of });
 const STATES: Record<string, (lang: Lang) => AppState> = {
   empty: base,
@@ -29,6 +30,7 @@ const STATES: Record<string, (lang: Lang) => AppState> = {
   close: (l) => ({ ...base(l), shown: shown(l), view: { zoom: 2.4, x: 60, y: 170 } }),
   facts: (l) => ({ ...base(l), shown: shown(l), tab: "facts" }),
   text: (l) => ({ ...base(l), shown: shown(l), tab: "text" }),
+  orbs: (l) => ({ ...base(l), shown: shown(l), settings: true }),
   twice: (l) => ({ ...base(l), clock: "twice", form: { ...form, date: "1976-10-17", time: "03:00" } }),
   skipped: (l) => ({ ...base(l), clock: "skipped", form: { ...form, date: "1976-04-18", time: "03:45" } }),
   poles: (l) => ({ ...base(l), shown: shown(l, { ...chart, houses: { ...chart.houses!, system: "O" } }) }),

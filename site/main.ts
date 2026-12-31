@@ -1,10 +1,12 @@
 import "./astrochart.css";
 import "./site.css";
-import { ClockError, HOUSE_SYSTEMS, chartOf, momentOf, offsetAt } from "../src/index.ts";
+import { ClockError, HOUSE_SYSTEMS, aspectsOf, chartOf, momentOf, offsetAt } from "../src/index.ts";
 import type { BodyKey, HouseSystem } from "../src/index.ts";
 import { lookCloser, moved } from "./closer.ts";
 import { lastFromText, lastToText } from "./last.ts";
-import { TABS, app, formPart, listPart, mainPart, schemeIcon } from "./page.ts";
+import { DEFAULT_ORBS, ORBS, orbFrom, orbsFromText, rulesOf } from "./orbs.ts";
+import type { Orbs } from "./orbs.ts";
+import { TABS, app, panelPart, listPart, mainPart, schemeIcon } from "./page.ts";
 import type { AppState, FormState, Tab } from "./page.ts";
 import { PLACES } from "./places.ts";
 import { textOf } from "./text.ts";
@@ -15,7 +17,7 @@ import type { Lang } from "./words.ts";
 const root = document.querySelector<HTMLElement>("#app")!;
 const find = <T extends Element>(selector: string) => root.querySelector<T>(selector);
 
-/** Kept in this browser alone: the language, light or dark, and what was sent last. Not cookies: those would go to the server with every visit. */
+/** Kept in this browser alone: the language, light or dark, the orbs, and what was sent last. Not cookies: those would go to the server with every visit. */
 const memory = {
   get: (key: string) => { try { return localStorage.getItem(`astrochart.${key}`); } catch { return null; } },
   set: (key: string, value: string) => { try { localStorage.setItem(`astrochart.${key}`, value); } catch { /* It is only forgotten then */ } },
@@ -42,7 +44,7 @@ const last = lastFromText(memory.get("last")), night = matchMedia("(prefers-colo
 const isDark = () => state.scheme === "dark" || (state.scheme === "" && night.matches);
 const state: AppState = {
   lang: firstLang(), scheme: kept === "light" || kept === "dark" ? kept : "", tab: "chart",
-  which: last?.which,
+  which: last?.which, orbs: orbsFromText(memory.get("orbs")),
   form: last?.form ?? { ...clockAt(here.zone), noTime: false, place: here.key, houses: "P", asteroids: true, stars: true },
 };
 /** What the chart that is shown was made from; the form can be ahead of it. */
@@ -55,7 +57,7 @@ function draw(): void {
   state.dark = isDark();
   root.innerHTML = app(state);
 }
-const drawForm = () => { find(".astro-panel")!.innerHTML = formPart(state); };
+const drawForm = () => { find(".astro-panel")!.innerHTML = panelPart(state); };
 const drawMain = () => { find("main")!.innerHTML = mainPart(state); };
 /** Only what a choice or the zoom changes, so that the lists stay scrolled where they are. */
 function drawWheel(): void {
@@ -87,7 +89,7 @@ async function calculate(form: FormState, which: AppState["which"], fresh: boole
   const chosen = form.noTime ? "first" : which;
   try {
     const moment = momentOf(local, place.zone, chosen);
-    const chart = await chartOf({ time: moment, houses: form.houses, asteroids: form.asteroids, points: form.asteroids, stars: form.stars, ...(!form.noTime && { place: { lat: place.lat, lon: place.lon } }) });
+    const chart = await chartOf({ time: moment, houses: form.houses, asteroids: form.asteroids, points: form.asteroids, stars: form.stars, aspects: rulesOf(state.orbs), ...(!form.noTime && { place: { lat: place.lat, lon: place.lon } }) });
     if (mine !== turnOf) return;
     const before = turnedBy(state.shown?.chart);
     const [y, m, d] = form.date.split("-").map(Number) as [number, number, number], zone = zoneText(offsetAt(moment, place.zone));
@@ -107,6 +109,8 @@ async function calculate(form: FormState, which: AppState["which"], fresh: boole
     if (svg) turnFrom(svg, before, turnedBy(chart));
   } catch (error) {
     if (mine !== turnOf) return;
+    // The form has something to say
+    state.settings = false;
     if (error instanceof ClockError) state.clock = error.code;
     else { state.failed = true; console.error(error); }
     if (state.clock === "twice") state.which ??= "first";
@@ -121,8 +125,33 @@ function readForm(form: HTMLFormElement): FormState {
   return { date: text("date"), time: text("time") || state.form.time, noTime, place: text("place"), houses: houses satisfies HouseSystem, asteroids: data.has("asteroids"), stars: data.has("stars") };
 }
 
+/** Keeps other orbs and shows the aspects by them. Only they change, so the panel and what is typed in it stay. */
+function setOrbs(orbs: Orbs): void {
+  state.orbs = orbs;
+  memory.set("orbs", JSON.stringify(orbs));
+  for (const key of ORBS) { const field = find<HTMLInputElement>(`#orb-${key}`); if (field) field.value = String(orbs[key]); }
+  if (!state.shown) return;
+  const { chart } = state.shown, top = find(".astro-lists")?.scrollTop ?? 0;
+  state.shown = { ...state.shown, chart: { ...chart, aspects: aspectsOf(chart.bodies, rulesOf(orbs)) } };
+  drawMain();
+  const lists = find(".astro-lists");
+  if (lists) lists.scrollTop = top;
+}
+function openSettings(open: boolean): void {
+  // What is in the form but was not sent is there again afterwards
+  const form = find<HTMLFormElement>(".astro-panel form:not([data-form])");
+  if (form) state.form = readForm(form);
+  state.settings = open;
+  drawForm();
+  find<HTMLElement>('[data-do="settings"]')?.focus();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  find(".astro-panel form")?.animate({ opacity: [0, 1] }, { duration: 250, easing: "ease" });
+  find('[data-do="settings"] svg')?.animate({ transform: [`rotate(${open ? -90 : 90}deg)`, "none"] }, { duration: 400, easing: "ease" });
+}
+
 root.addEventListener("submit", (e) => {
   e.preventDefault();
+  if ((e.target as HTMLElement).dataset.form === "orbs") { openSettings(false); return; }
   state.form = readForm(e.target as HTMLFormElement);
   // The first time the form only asks which of the two it was; the answer counts from the next press
   void calculate(state.form, state.clock === "twice" ? state.which : undefined, true, true).then(() => { if (state.shown && !state.clock) window.scrollTo({ top: 0 }); });
@@ -138,6 +167,11 @@ root.addEventListener("change", (e) => {
   }
   const form = field.form;
   if (!form) return;
+  if (form.dataset.form === "orbs") {
+    const key = ORBS.find((k) => k === field.name);
+    if (key) setOrbs({ ...state.orbs, [key]: orbFrom(field.value, state.orbs[key]) });
+    return;
+  }
   if (field.name === "which") { state.which = field.value === "second" ? "second" : "first"; return; }
   state.form = readForm(form);
   if (["date", "time", "place", "noTime"].includes(field.name)) {
@@ -183,9 +217,12 @@ const actions: Record<string, (button: HTMLElement) => void> = {
     find(".astro")!.setAttribute("data-scheme", state.scheme);
     document.documentElement.style.colorScheme = state.scheme;
   },
+  settings: () => openSettings(!state.settings),
+  defaults: () => setOrbs(DEFAULT_ORBS),
   change: () => {
     // On a phone the form is only there while no chart is
     state.shown = drawn = undefined;
+    state.settings = false;
     draw();
     find<HTMLElement>("#date")?.focus();
   },

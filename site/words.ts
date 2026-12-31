@@ -17,6 +17,7 @@ export interface Words {
   marks: { comma: string; colon: string; and: string }; moment: string; noonInstead: string; orb: string; ruler: string; rules: string; inHouse: (house: number) => string;
   dignity: string; receptions: string; helps: string; hinders: string; standing: Record<Dignity, string>;
   easy: string; tense: string; joined: string;
+  orbs: string; orbsHint: string; orbMost: string; orbFar: string; orbOthers: string; done: string; defaults: string;
   textHint: string; copy: string; copied: string;
   twice: string; twiceHint: string; first: string; second: string; skipped: string; skippedHint: string; poles: string; polesHint: string;
   nth: (house: number) => string;
@@ -37,6 +38,7 @@ export const WORDS: Record<Lang, Words> = {
     marks: { comma: "，", colon: "：", and: "、" }, moment: "時刻", noonInstead: "時間不詳，以正午計算", orb: "容許度", ruler: "宮主星", rules: "守護", inHouse: (n) => `在第${HAN[n - 1] ?? n}宮`,
     dignity: "廟旺落陷", receptions: "互融", helps: "吉", hinders: "凶", standing: { domicile: "廟", exaltation: "旺", detriment: "陷", fall: "落" },
     easy: "和諧", tense: "緊張", joined: "合相",
+    orbs: "相位容許度", orbsHint: "與準確角度相差在此度數之內，便算是相位。0\u00a0即不計。", orbMost: "以下星體最多只容許：", orbFar: "天王、海王、冥王星", orbOthers: "小行星及計算點", done: "完成", defaults: "還原預設",
     textHint: "整個星盤的文字版，可以複製給 AI 或其他人。", copy: "複製", copied: "已複製",
     twice: "這個時間出現過兩次", twiceHint: "當晚夏令時間結束，時鐘撥慢了一小時。請選擇是哪一次。", first: "第一次（夏令時間）", second: "第二次（標準時間）",
     skipped: "這個時間不存在", skippedHint: "當晚夏令時間開始，時鐘撥快了一小時。請檢查時間。",
@@ -60,6 +62,7 @@ export const WORDS: Record<Lang, Words> = {
     marks: { comma: "，", colon: "：", and: "、" }, moment: "时刻", noonInstead: "时间不详，以正午计算", orb: "容许度", ruler: "宫主星", rules: "守护", inHouse: (n) => `在第${HAN[n - 1] ?? n}宫`,
     dignity: "庙旺落陷", receptions: "互融", helps: "吉", hinders: "凶", standing: { domicile: "庙", exaltation: "旺", detriment: "陷", fall: "落" },
     easy: "和谐", tense: "紧张", joined: "合相",
+    orbs: "相位容许度", orbsHint: "与准确角度相差在此度数之内，便算是相位。0\u00a0即不计。", orbMost: "以下星体最多只容许：", orbFar: "天王、海王、冥王星", orbOthers: "小行星及计算点", done: "完成", defaults: "恢复默认",
     textHint: "整个星盘的文字版，可以复制给 AI 或其他人。", copy: "复制", copied: "已复制",
     twice: "这个时间出现过两次", twiceHint: "当晚夏令时结束，时钟拨慢了一小时。请选择是哪一次。", first: "第一次（夏令时）", second: "第二次（标准时间）",
     skipped: "这个时间不存在", skippedHint: "当晚夏令时开始，时钟拨快了一小时。请检查时间。",
@@ -83,6 +86,7 @@ export const WORDS: Record<Lang, Words> = {
     marks: { comma: ", ", colon: ": ", and: " and " }, moment: "Moment", noonInstead: "time not known, noon is used", orb: "orb", ruler: "ruler", rules: "rules", inHouse: (n) => `in the ${n}${["th", "st", "nd", "rd"][n] ?? "th"} house`,
     dignity: "Dignity", receptions: "Mutual receptions", helps: "Helps", hinders: "Hinders", standing: { domicile: "Domicile", exaltation: "Exaltation", detriment: "Detriment", fall: "Fall" },
     easy: "Flowing", tense: "Tense", joined: "Together",
+    orbs: "Orbs of the aspects", orbsHint: "How many degrees an aspect may be off from exact. With 0 it is left out.", orbMost: "These bodies allow no more than:", orbFar: "Uranus, Neptune, Pluto", orbOthers: "Asteroids and points", done: "Done", defaults: "Defaults",
     textHint: "The whole chart as words, to copy to an AI or to somebody.", copy: "Copy", copied: "Copied",
     twice: "This time happened twice", twiceHint: "Summer time ended that night and clocks went back an hour. Choose which one you mean.", first: "The first (summer time)", second: "The second (standard time)",
     skipped: "This time did not exist", skippedHint: "Summer time began that night and clocks went forward an hour. Check the time.",

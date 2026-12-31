@@ -2,7 +2,7 @@
 
 Astrological charts for any moment from 1600 to 2200, in plain TypeScript. It runs in a browser and in Node: no server, and no Swiss Ephemeris with its AGPL or paid licence.
 
-**[Try it](https://jamescw116.github.io/astrochart/)**. Dates and places you enter stay in your browser, which remembers the last ones for you.
+**[Try it](https://jamescw116.github.io/astrochart/)**. Dates and places you enter stay in your browser, which remembers the last ones for you, and the orbs you choose.
 
 An early version: names can still change.
 

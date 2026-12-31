@@ -5,6 +5,8 @@ import { HOUSE_SYSTEMS, PLANETS } from "../src/types.ts";
 import type { Aspect, BodyKey, Chart, Dignity, HouseSystem, PlacedBody } from "../src/types.ts";
 import { glyph } from "./glyphs.ts";
 import { esc, when } from "./html.ts";
+import { MOST_ORB, ORBS } from "./orbs.ts";
+import type { OrbKey, Orbs } from "./orbs.ts";
 import { PLACES, REGIONS } from "./places.ts";
 import { textOf } from "./text.ts";
 import { wheel } from "./wheel.ts";
@@ -45,6 +47,9 @@ export interface AppState {
   /** What it is now, also when it follows the system. */
   dark?: boolean | undefined;
   form: FormState;
+  orbs: Orbs;
+  /** The orbs are shown in place of the form. */
+  settings?: boolean | undefined;
   tab: Tab;
   shown?: Shown | undefined;
   chosen?: BodyKey | undefined;
@@ -61,6 +66,7 @@ export interface AppState {
 
 const ICONS = {
   down: "M6 9l6 6l6-6", plus: "M12 5v14M5 12h14", minus: "M5 12h14", sun: "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5", moon: "M19.5 14.6A8 8 0 1 1 9.4 4.5a6.5 6.5 0 0 0 10.1 10.1z",
+  gear: "M10.3 5.2L10.6 2.5L13.4 2.5L13.7 5.2L15.6 6L17.7 4.3L19.7 6.3L18 8.4L18.8 10.3L21.5 10.6L21.5 13.4L18.8 13.7L18 15.6L19.7 17.7L17.7 19.7L15.6 18L13.7 18.8L13.4 21.5L10.6 21.5L10.3 18.8L8.4 18L6.3 19.7L4.3 17.7L6 15.6L5.2 13.7L2.5 13.4L2.5 10.6L5.2 10.3L6 8.4L4.3 6.3L6.3 4.3L8.4 6zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
   warn: "M12 4L21 19.5H3zM12 10v4.5M12 17v.2", wrong: "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 8v5M12 16v.2",
 };
 const icon = (name: keyof typeof ICONS) => `<svg class="astro-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
@@ -76,7 +82,19 @@ const select = (id: string, all: readonly (readonly [string, string])[], chosen:
 const check = (name: string, words: string, on: boolean, type = "checkbox", value = "") => `<label class="astro-check"><input type="${type}" name="${name}"${value && ` value="${value}"`}${when(on, "checked")}>${esc(words)}</label>`;
 const alertBox = (kind: "warning" | "error", title: string, hint: string, more = "") => `<div class="astro-alert${kind === "warning" ? " astro-alert-warning" : ""}" role="alert">${icon(kind === "warning" ? "warn" : "wrong")}<div class="astro-alert-text"><strong>${esc(title)}</strong><div>${esc(hint)}</div>${more}</div></div>`;
 
-export function formPart({ lang, form, clock, which = "first", failed }: AppState): string {
+function orbsPart({ lang, orbs }: AppState): string {
+  const w = WORDS[lang], names: Record<OrbKey, string> = { ...w.kind, far: w.orbFar, others: w.orbOthers };
+  const row = (key: OrbKey) => `<div class="site-orb"><label class="astro-named" for="orb-${key}">${key === "far" || key === "others" ? "" : glyph(key)}${esc(names[key])}</label><input class="astro-input astro-md" id="orb-${key}" name="${key}" type="number" inputmode="decimal" min="0" max="${MOST_ORB}" step="0.5" value="${orbs[key]}"><span aria-hidden="true">°</span></div>`;
+  return `<form aria-label="${esc(w.orbs)}" data-form="orbs" novalidate><div class="astro-field"><h2 class="site-title">${esc(w.orbs)}</h2><div class="astro-hint">${esc(w.orbsHint)}</div></div>`
+    + `<div class="site-orbs">${ORBS.slice(0, -2).map(row).join("")}</div>`
+    + `<div class="site-orbs"><div class="astro-hint">${esc(w.orbMost)}</div>${ORBS.slice(-2).map(row).join("")}</div>`
+    + `<div class="astro-send"><button class="astro-button astro-lg astro-button-primary" type="submit">${esc(w.done)}</button><button class="astro-button astro-lg astro-button-quiet" type="button" data-do="defaults">${esc(w.defaults)}</button></div></form>`;
+}
+
+/** What is in the panel: the form, or the orbs, and the button that changes between them. */
+export const panelPart = (state: AppState): string => `<button class="astro-button astro-md astro-button-quiet astro-icon-button site-gear" type="button" data-do="settings" aria-pressed="${state.settings === true}" aria-label="${esc(WORDS[state.lang].orbs)}" title="${esc(WORDS[state.lang].orbs)}">${icon("gear")}</button>${state.settings ? orbsPart(state) : formPart(state)}`;
+
+function formPart({ lang, form, clock, which = "first", failed }: AppState): string {
   const w = WORDS[lang], at = LANGS.indexOf(lang);
   return `<form aria-label="${esc(w.form)}">`
     + `<div class="astro-field-row" style="--astro-least:118px">`
@@ -122,7 +140,7 @@ function factsPart({ lang, shown }: AppState): string {
   return `<div class="astro-facts">${card(w.planets, table(heads, rows(bodies.filter(isPlanet))))}`
     + (others.length ? card(w.others, table(heads, rows(others))) : "")
     + (houses ? card(`${w.houses}: ${w.system[houses.system]}`, table([w.house, w.begins], houses.cusps.map((c, i) => [esc(w.nth(i + 1)), place(c)]))) : "")
-    + card(w.aspects, table([w.body, w.aspect, w.body, w.off, w.phase], aspects.map((a) => [named(a.between[0]), `<span class="astro-named">${glyph(a.kind)}${esc(w.kind[a.kind])}</span>`, named(a.between[1]), angle(minutesOf(a.off)), angle(phase(w, a))])))
+    + card(w.aspects, aspects.length === 0 ? `<p>${esc(w.noAspects)}</p>` : table([w.body, w.aspect, w.body, w.off, w.phase], aspects.map((a) => [named(a.between[0]), `<span class="astro-named">${glyph(a.kind)}${esc(w.kind[a.kind])}</span>`, named(a.between[1]), angle(minutesOf(a.off)), angle(phase(w, a))])))
     + (strong.length ? card(w.dignity, table([w.body, w.position, w.dignity], strong)) : "")
     + (receptions.length ? card(w.receptions, table([w.body, w.body, w.receptions], receptions.map((r) => [named(r.between[0]), named(r.between[1]), `${esc(r.helps ? w.helps : w.hinders)} (${stand(r.by[0])} / ${stand(r.by[1])})`]))) : "")
     + (stars.length ? card(w.stars, table([w.body, w.position], stars.map((s) => [`<span class="astro-named">${glyph("star")}${esc(w.star[s.key])}</span>`, place(s.lon)]))) : "") + `</div>`;
@@ -155,5 +173,5 @@ export function app(state: AppState): string {
     + `<header class="astro-brand">${glyph("star")}${esc(w.title)}</header>`
     + `<div class="astro-tools"><span class="astro-select"><select class="astro-input astro-md" name="lang" aria-label="${esc(w.language)}">${options(LANGS.map((l) => [l, WORDS[l].lang] as const), lang)}</select>${icon("down")}</span><button class="astro-button astro-md astro-button-quiet astro-icon-button" type="button" data-do="scheme" aria-label="${esc(w.scheme)}">${schemeIcon(state.dark)}</button></div>`
     + (shown ? `<div class="astro-of"><h1>${esc(shown.date)} <span>${esc(shown.time)}</span></h1><p>${esc(shown.place)} · ${esc(shown.zone)}${shown.chart.houses ? ` · ${esc(w.system[shown.chart.houses.system])}` : ""}</p><button class="astro-button astro-md astro-change" type="button" data-do="change">${esc(w.change)}</button></div>` : "")
-    + `<aside class="astro-panel">${formPart(state)}</aside><main>${mainPart(state)}</main></div></div>`;
+    + `<aside class="astro-panel">${panelPart(state)}</aside><main>${mainPart(state)}</main></div></div>`;
 }
