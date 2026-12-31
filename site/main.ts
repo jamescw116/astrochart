@@ -6,7 +6,7 @@ import { lookCloser, moved } from "./closer.ts";
 import { TABS, app, formPart, listPart, mainPart } from "./page.ts";
 import type { AppState, FormState, Tab } from "./page.ts";
 import { PLACES } from "./places.ts";
-import { WHOLE, wheelInside } from "./wheel.ts";
+import { WHOLE, lookAt, turnFrom, turnedBy, wheelInside } from "./wheel.ts";
 import { LANGS, WORDS } from "./words.ts";
 import type { Lang } from "./words.ts";
 
@@ -55,7 +55,13 @@ const drawMain = () => { find("main")!.innerHTML = mainPart(state); };
 function drawWheel(): void {
   const svg = find(".astro-both .astro-wheel");
   if (!svg || !state.shown) return;
-  svg.innerHTML = wheelInside({ words: WORDS[state.lang], chart: state.shown.chart, chosen: state.chosen, view: state.view ?? WHOLE });
+  svg.innerHTML = wheelInside({ words: WORDS[state.lang], chart: state.shown.chart, chosen: near ?? state.chosen, view: state.view ?? WHOLE });
+}
+/** The body the mouse is over: it is looked at for as long as it is. */
+let near: BodyKey | undefined;
+function look(): void {
+  const svg = find(".astro-both .astro-wheel");
+  if (svg && state.shown) lookAt(svg, state.shown.chart, near ?? state.chosen);
 }
 function drawZoom(): void {
   const zoom = state.view?.zoom ?? 1, whole = find('[data-do="whole"]'), smaller = find<HTMLButtonElement>('[data-do="smaller"]');
@@ -86,6 +92,7 @@ async function calculate(form: FormState, which: AppState["which"], fresh: boole
     const moment = momentOf(local, place.zone, chosen);
     const chart = await chartOf({ time: moment, houses: form.houses, asteroids: form.asteroids, stars: form.stars, ...(!form.noTime && { place: { lat: place.lat, lon: place.lon } }) });
     if (mine !== turnOf) return;
+    const before = turnedBy(state.shown?.chart);
     const [y, m, d] = form.date.split("-").map(Number) as [number, number, number], zone = zoneText(offsetAt(moment, place.zone));
     const date = new Intl.DateTimeFormat(state.lang === "en" ? "en-GB" : state.lang, { dateStyle: "long", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
     state.shown = { date, time: form.noTime ? "" : form.time, place: place.name[LANGS.indexOf(state.lang)]!, zone, chart, code: codeFor(form, which) };
@@ -94,7 +101,12 @@ async function calculate(form: FormState, which: AppState["which"], fresh: boole
     state.failed = false;
     if (fresh) { state.view = undefined; state.chosen = undefined; }
     if (state.chosen && !chart.bodies.some((b) => b.key === state.chosen)) state.chosen = undefined;
+    near = undefined;
+    state.comes = fresh;
     draw();
+    state.comes = false;
+    const svg = find(".astro-both .astro-wheel");
+    if (svg) turnFrom(svg, before, turnedBy(chart));
   } catch (error) {
     if (mine !== turnOf) return;
     if (error instanceof ClockError) state.clock = error.code;
@@ -154,17 +166,10 @@ function choose(key: BodyKey | undefined): void {
   const inList = lists.contains(document.activeElement), top = lists.scrollTop;
   lists.innerHTML = listPart(state);
   lists.scrollTop = top;
-  drawWheel();
+  look();
   if (key && inList) find<HTMLElement>(`.astro-list [data-key="${key}"]`)?.focus({ preventScroll: true });
 }
-function zoomTo(by: number | undefined): void {
-  state.view = by === undefined ? WHOLE : moved(state.view ?? WHOLE, by, { x: 0, y: 0 });
-  const on = document.activeElement?.getAttribute("data-do");
-  drawMain();
-  if (on) find<HTMLElement>(`[data-do="${on}"]`)?.focus();
-}
-
-lookCloser(root, () => state.view ?? WHOLE, (view) => { state.view = view; drawZoom(); }, drawWheel);
+const goTo = lookCloser(root, () => state.view ?? WHOLE, (view) => { state.view = view; drawZoom(); }, drawWheel);
 
 const actions: Record<string, (button: HTMLElement) => void> = {
   now: () => {
@@ -185,9 +190,9 @@ const actions: Record<string, (button: HTMLElement) => void> = {
     draw();
     find<HTMLElement>("#date")?.focus();
   },
-  larger: () => zoomTo(1.4),
-  smaller: () => zoomTo(1 / 1.4),
-  whole: () => zoomTo(undefined),
+  larger: () => goTo(moved(state.view ?? WHOLE, 1.4, { x: 0, y: 0 })),
+  smaller: () => goTo(moved(state.view ?? WHOLE, 1 / 1.4, { x: 0, y: 0 })),
+  whole: () => goTo(WHOLE),
   copy: (button) => {
     const words = WORDS[state.lang];
     navigator.clipboard.writeText(state.shown?.code ?? "").then(() => { button.textContent = words.copied; setTimeout(() => { button.textContent = words.copy; }, 1600); }, () => {
@@ -205,6 +210,14 @@ root.addEventListener("click", (e) => {
   else if (body) choose(body.getAttribute("data-key") as BodyKey);
   else if (state.chosen && target.closest(".astro-both .astro-wheel")) choose(undefined);
 });
+
+const planetOf = (target: EventTarget | null) => (target instanceof Element ? (target.closest(".astro-both .astro-planet")?.getAttribute("data-key") as BodyKey | null | undefined) ?? undefined : undefined);
+root.addEventListener("pointerover", (e) => {
+  // A finger does not hover, and while the wheel is dragged nothing should light up
+  const over = e.pointerType === "touch" || e.buttons ? undefined : planetOf(e.target);
+  if (over !== near) { near = over; look(); }
+});
+root.addEventListener("pointerleave", () => { if (near) { near = undefined; look(); } });
 
 root.addEventListener("keydown", (e) => {
   if (!(e.target as Element).matches('[role="tab"]')) return;

@@ -11,7 +11,7 @@ export type GlyphKey = BodyKey | SignKey | AspectKind | "star";
 
 export const PATHS: Record<GlyphKey, string> = {
   sun: `${o(12, 12, 8)}${o(12, 12, 0.7)}`,
-  moon: "M15.5 4.5a8 8 0 1 0 0 15a9.5 9.5 0 0 1 0-15z",
+  moon: "M8.5 4.5a8 8 0 1 1 0 15a9.5 9.5 0 0 0 0-15z",
   mercury: `${o(12, 10.5, 4)}M7.5 3a4.5 3.5 0 0 0 9 0M12 14.5v7M9 18.2h6`,
   venus: `${o(12, 8.3, 5)}M12 13.3v8.2M8.5 17.4h7`,
   mars: `${o(10, 14, 5.7)}M14.1 9.9L20 4M14.8 4H20v5.2`,
@@ -19,7 +19,7 @@ export const PATHS: Record<GlyphKey, string> = {
   saturn: "M9 3v12.5M5.8 6.3h7M9 11.5c1.5-2.8 7.2-2.6 7.2 1.3c0 3-3 3.8-3 6c0 1.7 1.7 2.3 3.2 1.3",
   uranus: `M6.5 3.5v9.5M17.5 3.5v9.5M6.5 8.3h11M12 3.5v11.3${o(12, 17.8, 3)}`,
   neptune: "M5 4.5v3.5a7 7 0 0 0 14 0V4.5M12 3v18.5M8.5 18h7",
-  pluto: `${o(12, 6, 3)}M6 6.5a6 6 0 0 0 12 0M12 12.5v9M8.5 17.3h7`,
+  pluto: "M7.5 3.5v17h9.5M7.5 4.5h4.8a4.3 4.3 0 0 1 0 8.6H7.5",
   ceres: "M8.3 5.2a5 5 0 1 1 .7 8.2M12 14v7.5M8.5 18h7",
   pallas: "M12 2.8l4.8 5.7L12 14.2L7.2 8.5zM12 14.2v7.3M8.5 18h7",
   juno: "M12 2.5v19M8.5 17.5h7M7 7.5h10M8.5 4l7 7M15.5 4l-7 7",

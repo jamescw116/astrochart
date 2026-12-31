@@ -18,11 +18,26 @@ export function moved(view: View, by: number, from: Spot, to: Spot = from): View
   return kept({ zoom, x: view.x + from.x / view.zoom - to.x / zoom, y: view.y + from.y / view.zoom - to.y / zoom });
 }
 
+/** From one view to another in a quarter of a second. Gives back what stops it. */
+export function glide(from: View, to: View, show: (view: View) => void, done: () => void): () => void {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { show(to); done(); return () => {}; }
+  const begin = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const t = Math.min(1, Math.max(0, (now - begin) / 260)), eased = 1 - (1 - t) ** 3;
+    if (t === 1) { show(to); done(); return; }
+    // By the same factor in the same time, which looks even; the middle follows what is seen
+    const zoom = from.zoom * (to.zoom / from.zoom) ** eased, part = Math.abs(to.zoom - from.zoom) < 1e-6 ? eased : (1 / from.zoom - 1 / zoom) / (1 / from.zoom - 1 / to.zoom);
+    show({ zoom, x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part });
+    frame = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
 /**
- * Looking closer at the wheel: with the wheel of a mouse, by dragging, and with two fingers.
+ * Looking closer at the wheel: with the wheel of a mouse, by dragging, and with two fingers. Gives back a function that goes to a view.
  * It listens on `root`, because the picture in it is replaced. `onView` says what is seen now; `onRest` comes when it stops moving, to draw what depends on the size.
  */
-export function lookCloser(root: HTMLElement, get: () => View, onView: (view: View) => void, onRest: () => void): void {
+export function lookCloser(root: HTMLElement, get: () => View, onView: (view: View) => void, onRest: () => void): (view: View) => void {
   const pictureOf = (target: EventTarget | null) => (target instanceof Element ? target.closest<SVGSVGElement>(".astro-both .astro-wheel") : null);
   const spotIn = (svg: SVGSVGElement, x: number, y: number): Spot => {
     const r = svg.getBoundingClientRect(), unit = (2 * HALF) / Math.max(1, Math.min(r.width, r.height));
@@ -35,7 +50,7 @@ export function lookCloser(root: HTMLElement, get: () => View, onView: (view: Vi
     svg.toggleAttribute("data-close", view.zoom > 1);
     svg.toggleAttribute("data-exact", view.zoom >= 1.4);
   };
-  let timer = 0;
+  let timer = 0, stop = () => {};
   // While fingers are on it nothing may be drawn anew: a touch belongs to the element it began on, and is lost with it
   const rest = (after: number) => { clearTimeout(timer); timer = window.setTimeout(onRest, after); };
 
@@ -45,6 +60,7 @@ export function lookCloser(root: HTMLElement, get: () => View, onView: (view: Vi
     // All of it is seen already: then the page scrolls
     if (e.deltaY > 0 && get().zoom === 1 && !e.ctrlKey) return;
     e.preventDefault();
+    stop();
     const pixels = Math.max(-150, Math.min(150, e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1)));
     show(svg, moved(get(), Math.exp(-pixels / (e.ctrlKey ? 150 : 450)), spotIn(svg, e.clientX, e.clientY)));
     rest(140);
@@ -60,6 +76,7 @@ export function lookCloser(root: HTMLElement, get: () => View, onView: (view: Vi
     const svg = pictureOf(e.target);
     if (!svg) return;
     clearTimeout(timer);
+    stop();
     fingers = handOf(svg, e.touches);
     if (e.touches.length > 1 && e.cancelable) e.preventDefault();
     if (e.touches.length === 0) rest(60);
@@ -81,6 +98,7 @@ export function lookCloser(root: HTMLElement, get: () => View, onView: (view: Vi
   let drag: { svg: SVGSVGElement; pointer: number; at: Spot; begun: boolean } | null = null, dragged = false;
   root.addEventListener("pointerdown", (e) => {
     dragged = false;
+    stop();
     const svg = pictureOf(e.target);
     if (svg && e.pointerType !== "touch" && e.button === 0 && get().zoom > 1) drag = { svg, pointer: e.pointerId, at: spotIn(svg, e.clientX, e.clientY), begun: false };
   });
@@ -105,8 +123,17 @@ export function lookCloser(root: HTMLElement, get: () => View, onView: (view: Vi
   root.addEventListener("dblclick", (e) => {
     const svg = pictureOf(e.target);
     if (!svg) return;
-    show(svg, get().zoom > 1 ? WHOLE : moved(get(), 2.5, spotIn(svg, e.clientX, e.clientY)));
-    rest(0);
+    go(get().zoom > 1 ? WHOLE : moved(get(), 2.5, spotIn(svg, e.clientX, e.clientY)));
   });
+
+  /** For the buttons. */
+  const go = (to: View) => {
+    const svg = root.querySelector<SVGSVGElement>(".astro-both .astro-wheel");
+    if (!svg) return;
+    stop();
+    clearTimeout(timer);
+    stop = glide(get(), to, (view) => show(svg, view), onRest);
+  };
+  return go;
 }
 

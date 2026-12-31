@@ -1,4 +1,4 @@
-/*! astrochart.css 0.2.0 (2026-12-31). MIT License, Copyright (c) 2026 jamescw116.
+/*! astrochart.css 0.2.1 (2026-12-31). MIT License, Copyright (c) 2026 jamescw116.
    Generated: changes made here are lost with the next version. How to use it: contract.md */
 .astro {
   --astro-info: light-dark(#1f5fbf, #7fb0ff);
@@ -176,7 +176,9 @@
 .astro-aspect, .astro-planet { transition: opacity 0.2s; }
 .astro-aspect[data-back] { opacity: 0.12; }
 .astro-planet[data-back] { opacity: 0.35; }
-@media (prefers-reduced-motion: reduce) { .astro-turns { transition: none; } }
+.astro-comes { animation: astro-comes 0.7s 0.5s both; }
+@keyframes astro-comes { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .astro-turns { transition: none; } .astro-comes { animation: none; } }
 .astro-list, .astro-list ul { margin: 0; padding: 0; list-style: none; }
 .astro-list > li + li { border-top: 1px solid var(--astro-line); }
 .astro-list > li > button { display: grid; grid-template-columns: 22px minmax(4.2em, 1fr) 6.8em 3.4em 4em; align-items: center; gap: 0 6px; box-sizing: border-box; width: 100%; min-height: 42px; margin: 0; padding: 6px 10px; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
