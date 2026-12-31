@@ -1,0 +1,217 @@
+import "./astrochart.css";
+import "./site.css";
+import { ClockError, HOUSE_SYSTEMS, chartOf, momentOf, offsetAt } from "../src/index.ts";
+import type { BodyKey, HouseSystem } from "../src/index.ts";
+import { lookCloser, moved } from "./closer.ts";
+import { TABS, app, formPart, listPart, mainPart } from "./page.ts";
+import type { AppState, FormState, Tab } from "./page.ts";
+import { PLACES } from "./places.ts";
+import { WHOLE, wheelInside } from "./wheel.ts";
+import { LANGS, WORDS } from "./words.ts";
+import type { Lang } from "./words.ts";
+
+const root = document.querySelector<HTMLElement>("#app")!;
+const find = <T extends Element>(selector: string) => root.querySelector<T>(selector);
+
+/** Only the language and light or dark are kept in the browser, never a date or a place. */
+const memory = {
+  get: (key: string) => { try { return localStorage.getItem(`astrochart.${key}`); } catch { return null; } },
+  set: (key: string, value: string) => { try { localStorage.setItem(`astrochart.${key}`, value); } catch { /* It is only forgotten then */ } },
+};
+function firstLang(): Lang {
+  const kept = LANGS.find((l) => l === memory.get("lang"));
+  if (kept) return kept;
+  for (const tag of navigator.languages) {
+    if (/^zh/i.test(tag)) return /hans|-(cn|sg|my)\b/i.test(tag) ? "zh-Hans" : "zh-Hant";
+    if (/^en/i.test(tag)) return "en";
+  }
+  return "en";
+}
+const placeOf = (key: string) => PLACES.find((p) => p.key === key) ?? PLACES[0]!;
+
+/** What a clock at a place shows now. */
+function clockAt(zone: string): { date: string; time: string } {
+  const now = new Date(), wall = new Date(now.getTime() + offsetAt(now, zone)).toISOString();
+  return { date: wall.slice(0, 10), time: wall.slice(11, 16) };
+}
+
+const kept = memory.get("scheme"), here = PLACES.find((p) => p.zone === Intl.DateTimeFormat().resolvedOptions().timeZone) ?? PLACES[0]!;
+const state: AppState = {
+  lang: firstLang(), scheme: kept === "light" || kept === "dark" ? kept : "", tab: "chart",
+  form: { ...clockAt(here.zone), noTime: false, place: here.key, houses: "P", asteroids: true, stars: true },
+};
+/** What the chart that is shown was made from; the form can be ahead of it. */
+let drawn: { form: FormState; which: AppState["which"] } | undefined;
+
+function draw(): void {
+  document.documentElement.lang = state.lang;
+  document.documentElement.style.colorScheme = state.scheme || "light dark";
+  document.title = WORDS[state.lang].title;
+  root.innerHTML = app(state);
+}
+const drawForm = () => { find(".astro-panel")!.innerHTML = formPart(state); };
+const drawMain = () => { find("main")!.innerHTML = mainPart(state); };
+/** Only what a choice or the zoom changes, so that the lists stay scrolled where they are. */
+function drawWheel(): void {
+  const svg = find(".astro-both .astro-wheel");
+  if (!svg || !state.shown) return;
+  svg.innerHTML = wheelInside({ words: WORDS[state.lang], chart: state.shown.chart, chosen: state.chosen, view: state.view ?? WHOLE });
+}
+function drawZoom(): void {
+  const zoom = state.view?.zoom ?? 1, whole = find('[data-do="whole"]'), smaller = find<HTMLButtonElement>('[data-do="smaller"]');
+  if (whole) whole.textContent = `${Math.round(zoom * 100)}%`;
+  if (smaller) smaller.disabled = zoom <= 1;
+}
+
+const zoneText = (ms: number) => {
+  const all = Math.abs(ms) / 1000, parts = [Math.floor(all / 3600), Math.floor(all / 60) % 60, Math.round(all % 60)], used = parts[2] ? 3 : parts[1] ? 2 : 1;
+  return `UTC${ms < 0 ? "−" : "+"}${parts.slice(0, used).map((v, i) => (i ? String(v).padStart(2, "0") : v)).join(":")}`;
+};
+function codeFor(form: FormState, which: AppState["which"]): string {
+  const place = placeOf(form.place), lines = [`time: "${form.date}T${form.noTime ? "12:00" : form.time}",${form.noTime ? " // the time of day is not known" : ""}`, `zone: "${place.zone}",`];
+  if (which) lines.push(`which: "${which}", // clocks showed this time twice`);
+  if (!form.noTime) lines.push(`place: { lat: ${place.lat}, lon: ${place.lon} },`, `houses: "${form.houses}",`);
+  if (!form.asteroids) lines.push("asteroids: false,");
+  if (!form.stars) lines.push("stars: false,");
+  return `// npm install github:jamescw116/astrochart\nimport { chartOf } from "@jamescw116/astrochart";\n\nconst chart = await chartOf({\n${lines.map((l) => `  ${l}`).join("\n")}\n});\n\nconsole.log(chart.bodies, chart.houses, chart.aspects);`;
+}
+
+let turnOf = 0;
+/** Works out a chart and shows it. When something is wrong with the time, the form says so and the last chart stays. */
+async function calculate(form: FormState, which: AppState["which"], fresh: boolean): Promise<void> {
+  const mine = ++turnOf, place = placeOf(form.place), local = `${form.date}T${form.noTime ? "12:00" : form.time}`;
+  // Without the time of day it is noon, and it does not matter which noon
+  const chosen = form.noTime ? "first" : which;
+  try {
+    const moment = momentOf(local, place.zone, chosen);
+    const chart = await chartOf({ time: moment, houses: form.houses, asteroids: form.asteroids, stars: form.stars, ...(!form.noTime && { place: { lat: place.lat, lon: place.lon } }) });
+    if (mine !== turnOf) return;
+    const [y, m, d] = form.date.split("-").map(Number) as [number, number, number], zone = zoneText(offsetAt(moment, place.zone));
+    const date = new Intl.DateTimeFormat(state.lang === "en" ? "en-GB" : state.lang, { dateStyle: "long", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+    state.shown = { date, time: form.noTime ? "" : form.time, place: place.name[LANGS.indexOf(state.lang)]!, zone, chart, code: codeFor(form, which) };
+    drawn = { form, which };
+    state.clock = which ? "twice" : undefined;
+    state.failed = false;
+    if (fresh) { state.view = undefined; state.chosen = undefined; }
+    if (state.chosen && !chart.bodies.some((b) => b.key === state.chosen)) state.chosen = undefined;
+    draw();
+  } catch (error) {
+    if (mine !== turnOf) return;
+    if (error instanceof ClockError) state.clock = error.code;
+    else { state.failed = true; console.error(error); }
+    if (state.clock === "twice") state.which ??= "first";
+    drawForm();
+  }
+}
+
+function readForm(form: HTMLFormElement): FormState {
+  const data = new FormData(form), text = (name: string) => String(data.get(name) ?? "");
+  // A field that is switched off is not in the data
+  const noTime = data.has("noTime"), houses = HOUSE_SYSTEMS.find((h) => h === text("houses")) ?? "P";
+  return { date: text("date"), time: text("time") || state.form.time, noTime, place: text("place"), houses: houses satisfies HouseSystem, asteroids: data.has("asteroids"), stars: data.has("stars") };
+}
+
+root.addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.form = readForm(e.target as HTMLFormElement);
+  // The first time the form only asks which of the two it was; the answer counts from the next press
+  void calculate(state.form, state.clock === "twice" ? state.which : undefined, true).then(() => { if (state.shown && !state.clock) window.scrollTo({ top: 0 }); });
+});
+
+root.addEventListener("change", (e) => {
+  const field = e.target as HTMLInputElement | HTMLSelectElement;
+  if (field.name === "lang") {
+    state.lang = LANGS.find((l) => l === field.value) ?? "en";
+    memory.set("lang", state.lang);
+    if (drawn) void calculate(drawn.form, drawn.which, false); else draw();
+    return;
+  }
+  const form = field.form;
+  if (!form) return;
+  if (field.name === "which") { state.which = field.value === "second" ? "second" : "first"; return; }
+  state.form = readForm(form);
+  if (["date", "time", "place", "noTime"].includes(field.name)) {
+    const said = state.clock !== undefined || state.failed;
+    state.clock = state.which = undefined;
+    state.failed = false;
+    if (said || field.name === "noTime") { drawForm(); find<HTMLElement>(`form [name="${field.name}"]`)?.focus(); }
+  } else if (drawn) {
+    // How it is shown changes at once, for the moment that is shown
+    const { houses, asteroids, stars } = state.form;
+    void calculate({ ...drawn.form, houses, asteroids, stars }, drawn.which, false).then(() => find<HTMLElement>(`form [name="${field.name}"]`)?.focus());
+  }
+});
+
+function openTab(tab: Tab): void {
+  state.tab = tab;
+  drawMain();
+  find<HTMLElement>(`#tab-${tab}`)?.focus();
+}
+function choose(key: BodyKey | undefined): void {
+  state.chosen = key === state.chosen ? undefined : key;
+  const lists = find<HTMLElement>(".astro-lists");
+  if (!lists) return;
+  const inList = lists.contains(document.activeElement), top = lists.scrollTop;
+  lists.innerHTML = listPart(state);
+  lists.scrollTop = top;
+  drawWheel();
+  if (key && inList) find<HTMLElement>(`.astro-list [data-key="${key}"]`)?.focus({ preventScroll: true });
+}
+function zoomTo(by: number | undefined): void {
+  state.view = by === undefined ? WHOLE : moved(state.view ?? WHOLE, by, { x: 0, y: 0 });
+  const on = document.activeElement?.getAttribute("data-do");
+  drawMain();
+  if (on) find<HTMLElement>(`[data-do="${on}"]`)?.focus();
+}
+
+lookCloser(root, () => state.view ?? WHOLE, (view) => { state.view = view; drawZoom(); }, drawWheel);
+
+const actions: Record<string, (button: HTMLElement) => void> = {
+  now: () => {
+    state.form = { ...state.form, ...clockAt(placeOf(state.form.place).zone), noTime: false };
+    state.which = state.clock = undefined;
+    void calculate(state.form, undefined, true);
+  },
+  scheme: () => {
+    const dark = state.scheme === "dark" || (state.scheme === "" && matchMedia("(prefers-color-scheme: dark)").matches);
+    state.scheme = dark ? "light" : "dark";
+    memory.set("scheme", state.scheme);
+    find(".astro")!.setAttribute("data-scheme", state.scheme);
+    document.documentElement.style.colorScheme = state.scheme;
+  },
+  change: () => {
+    // On a phone the form is only there while no chart is
+    state.shown = drawn = undefined;
+    draw();
+    find<HTMLElement>("#date")?.focus();
+  },
+  larger: () => zoomTo(1.4),
+  smaller: () => zoomTo(1 / 1.4),
+  whole: () => zoomTo(undefined),
+  copy: (button) => {
+    const words = WORDS[state.lang];
+    navigator.clipboard.writeText(state.shown?.code ?? "").then(() => { button.textContent = words.copied; setTimeout(() => { button.textContent = words.copy; }, 1600); }, () => {
+      // Not allowed: then it is marked, to copy by hand
+      const code = find(".astro-code code");
+      if (code) getSelection()?.selectAllChildren(code);
+    });
+  },
+};
+
+root.addEventListener("click", (e) => {
+  const target = e.target as Element, button = target.closest<HTMLElement>("[data-do]"), tab = target.closest('[role="tab"]'), body = target.closest("[data-key]");
+  if (button) actions[button.dataset.do!]?.(button);
+  else if (tab) openTab(TABS.find((t) => tab.id === `tab-${t}`)!);
+  else if (body) choose(body.getAttribute("data-key") as BodyKey);
+  else if (state.chosen && target.closest(".astro-both .astro-wheel")) choose(undefined);
+});
+
+root.addEventListener("keydown", (e) => {
+  if (!(e.target as Element).matches('[role="tab"]')) return;
+  const at = TABS.indexOf(state.tab), next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  openTab(TABS.at(next % TABS.length)!);
+});
+
+draw();

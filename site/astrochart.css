@@ -1,0 +1,266 @@
+/*! astrochart.css 0.2.0 (2026-12-31). MIT License, Copyright (c) 2026 jamescw116.
+   Generated: changes made here are lost with the next version. How to use it: contract.md */
+.astro {
+  --astro-info: light-dark(#1f5fbf, #7fb0ff);
+  --astro-info-soft: light-dark(#e6eefb, #22324d);
+  --astro-danger: light-dark(#b3261e, #ff9d94);
+  --astro-danger-soft: light-dark(#fdecea, #43211f);
+  --astro-warning: light-dark(#8a5300, #f0b45c);
+  --astro-warning-soft: light-dark(#fff4e0, #3d2f17);
+  --astro-sm: 26px;
+}
+:where([class*="astro-"]) { box-sizing: border-box; }
+.astro-icon { flex: none; display: block; }
+.astro-sm { --astro-height: var(--astro-sm); --astro-space: 8px; font-size: 0.875em; }
+.astro-md { --astro-height: var(--astro-md); --astro-space: 12px; }
+.astro-lg { --astro-height: var(--astro-lg); --astro-space: 16px; font-size: 1.0625em; }
+:where(.astro-button, .astro-input, .astro-tablist :is(button, a), .astro-check input):focus-visible { outline: 2px solid var(--astro-focus); outline-offset: 1px; }
+.astro-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--astro-height); margin: 0; padding: 0 var(--astro-space);
+  border: 1px solid var(--astro-line-strong); border-radius: var(--astro-radius); background: var(--astro-raised); color: var(--astro-text);
+  font-family: inherit; font-weight: inherit; line-height: 1.3; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.astro-button:not(.astro-sm, .astro-lg) { font-size: inherit; }
+.astro-button[aria-pressed="true"], .astro-button[aria-expanded="true"] { background: var(--astro-accent-soft); }
+@media (hover: hover) { .astro-button:hover { background: var(--astro-accent-soft); } }
+.astro-button[aria-pressed="true"] { border-color: var(--astro-accent-ink, var(--astro-accent)); color: var(--astro-accent-soft-text, var(--astro-accent-ink, var(--astro-accent))); }
+.astro-button-primary { border-color: var(--astro-accent); background: var(--astro-accent); color: var(--astro-accent-text); }
+.astro-button-primary[aria-expanded="true"] { background: color-mix(in srgb, var(--astro-accent) 88%, var(--astro-text)); }
+@media (hover: hover) { .astro-button-primary:hover { background: color-mix(in srgb, var(--astro-accent) 88%, var(--astro-text)); } }
+.astro-button-quiet { border-color: transparent; background: transparent; color: var(--astro-accent-ink, var(--astro-accent)); }
+.astro-button-quiet:where([aria-expanded="true"]):where(:not(:disabled)) { color: var(--astro-accent-soft-text, var(--astro-accent-ink, var(--astro-accent))); }
+@media (hover: hover) { .astro-button-quiet:where(:hover):where(:not(:disabled)) { color: var(--astro-accent-soft-text, var(--astro-accent-ink, var(--astro-accent))); } }
+.astro-icon-button { flex: none; width: var(--astro-height); padding: 0; }
+.astro-icon-button.astro-button-quiet { color: inherit; }
+.astro-button:disabled, .astro-button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.astro-button[aria-busy="true"] { cursor: progress; }
+.astro-input::-webkit-calendar-picker-indicator { cursor: pointer; }
+.astro-input {
+  width: 100%; min-width: 0; min-height: var(--astro-height); margin: 0; padding: 0 8px; border: 1px solid var(--astro-line-strong); border-radius: var(--astro-radius);
+  background: var(--astro-raised); color: var(--astro-text); font-family: inherit; font-weight: inherit; line-height: 1.3;
+}
+@supports (-webkit-touch-callout: none) {
+  .astro-input:is([type="date"], [type="datetime-local"], [type="time"]) { -webkit-appearance: none; appearance: none; }
+  .astro-input::-webkit-date-and-time-value { margin: 0; text-align: start; }
+  .astro-input:is([type="date"], [type="datetime-local"], [type="time"]) { padding-inline-end: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8798' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'/%3E%3C/svg%3E"); background-position: right 8px center; background-size: 16px; background-repeat: no-repeat; }
+  .astro-input[type="time"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8798' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 8v4l3 2'/%3E%3C/svg%3E"); }
+}
+.astro-input:not(.astro-sm, .astro-lg) { font-size: inherit; }
+.astro-input::placeholder { color: var(--astro-muted); opacity: 1; }
+.astro-input:disabled, .astro-input[readonly] { background: var(--astro-surface); color: var(--astro-muted); }
+.astro-input:disabled { cursor: not-allowed; }
+.astro-input[aria-invalid="true"] { border-color: var(--astro-danger); }
+.astro-select { position: relative; display: block; }
+.astro-select select { padding-inline-end: 32px; appearance: none; text-overflow: ellipsis; cursor: pointer; }
+.astro-select :is(option, optgroup) { background: var(--astro-raised); color: var(--astro-text); }
+.astro-select option:disabled { color: var(--astro-muted); }
+.astro-select .astro-icon { position: absolute; inset-block: 0; inset-inline-end: 9px; margin-block: auto; pointer-events: none; }
+.astro-select select:disabled + .astro-icon { color: var(--astro-muted); }
+.astro-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--astro-md); cursor: pointer; }
+.astro-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--astro-accent-ink, var(--astro-accent)); cursor: inherit; }
+.astro-check input[aria-invalid="true"] { outline: 1px solid var(--astro-danger); outline-offset: 1px; }
+.astro-check:has(:disabled) { opacity: 0.55; cursor: not-allowed; }
+@media (pointer: coarse) { .astro-input.astro-input { font-size: max(16px, 1em); } }
+.astro-field, .astro-field-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; min-width: 0; }
+.astro-label { color: var(--astro-muted); }
+.astro-hint { color: var(--astro-muted); }
+.astro-hint { font-size: 0.93em; overflow-wrap: anywhere; }
+.astro-tabbar { display: flex; border-bottom: 1px solid var(--astro-line); }
+.astro-tablist { display: flex; flex: 1 1 0; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.astro-tablist :is(button, a, :where(span[role="link"])) { display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; }
+.astro-tablist :is(button, a, :where(span[role="link"])) { flex: none; min-height: var(--astro-md); margin: 0; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--astro-muted); font: inherit; white-space: nowrap; cursor: pointer; }
+@media (hover: hover) { .astro-tablist :is(button, a):hover { color: var(--astro-text); } }
+.astro-tablist :is([aria-selected="true"], [aria-current]) { border-bottom-color: var(--astro-accent-ink, var(--astro-accent)); color: var(--astro-text); font-weight: 600; }
+.astro-tablist :is(button, a):focus-visible { outline-offset: -2px; }
+.astro-tablist :is(:disabled, [aria-disabled]) { opacity: 0.55; cursor: not-allowed; }
+.astro-tabpanel { padding-top: 12px; }
+.astro-card { display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; min-height: 0; border: 1px solid var(--astro-line); border-radius: var(--astro-radius); background: var(--astro-raised); color: var(--astro-text); }
+.astro-card:focus { outline: 0; }
+.astro-card-head { display: flex; flex: none; align-items: flex-start; gap: 8px; min-height: var(--astro-sm); padding: 8px 8px 4px 12px; }
+.astro-card-head > :is(h2, h3, h4, h5, h6) { flex: 1 1 0; min-width: 0; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: calc((var(--astro-sm) - 1.4em) / 2) 0; font-size: 1em; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.astro-card-body { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.astro-card-content { flex: 1 1 auto; min-height: 0; padding: 4px 12px 12px; overflow: auto; }
+.astro-card-body:first-child > .astro-card-content { padding-top: 12px; }
+.astro-alert { --astro-tone: var(--astro-danger); --astro-soft: var(--astro-danger-soft); display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid var(--astro-tone); border-radius: var(--astro-radius); background: var(--astro-soft); color: var(--astro-text); }
+.astro-alert-warning { --astro-tone: var(--astro-warning); --astro-soft: var(--astro-warning-soft); }
+.astro-alert-info { --astro-tone: var(--astro-info); --astro-soft: var(--astro-info-soft); }
+.astro-alert > .astro-icon { margin-top: 3px; color: var(--astro-tone); }
+.astro-alert > .astro-button { margin-block: -2px; }
+.astro-alert-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.astro-alert { --astro-row: var(--astro-soft); }
+.astro-field { scroll-margin-block: 72px; }
+.astro-field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--astro-least)), 1fr)); gap: 12px; min-width: 0; }
+.astro {
+  --astro-text: light-dark(#1a2038, #ece9e1); --astro-muted: light-dark(#59617c, #a4aac2); --astro-surface: light-dark(#f2f4f9, #0d1120); --astro-raised: light-dark(#fff, #151a2d); --astro-line: light-dark(#dce1ed, #283050); --astro-line-strong: light-dark(#8089a6, #67719a);
+  --astro-accent: light-dark(#34419a, #e3bd70); --astro-accent-text: light-dark(#fff, #1c1405); --astro-accent-soft: light-dark(#e8ebf8, #252a42); --astro-accent-soft-text: light-dark(#28337d, #f0d399); --astro-focus: light-dark(#34419a, #f0d399);
+  --astro-radius: 8px; --astro-md: 36px; --astro-lg: 44px;
+  --astro-brass: light-dark(#8a6420, #e3bd70);
+  --astro-fire: light-dark(#b23f2b, #f2917a); --astro-earth: light-dark(#7a6212, #d8c06a); --astro-air: light-dark(#1d7558, #7ccfa8); --astro-water: light-dark(#2a62b4, #86b4f5);
+  --astro-easy: light-dark(#2a62b4, #86b4f5); --astro-tense: light-dark(#b23f2b, #f2917a); --astro-joined: var(--astro-brass);
+  --astro-high: max(400px, 100dvh - 190px);
+  display: flex; flex-direction: column; box-sizing: border-box; min-height: 100dvh; background: var(--astro-surface); color: var(--astro-text); container-type: inline-size;
+}
+.astro [data-element="fire"] { --astro-own: var(--astro-fire); }
+.astro [data-element="earth"] { --astro-own: var(--astro-earth); }
+.astro [data-element="air"] { --astro-own: var(--astro-air); }
+.astro [data-element="water"] { --astro-own: var(--astro-water); }
+.astro [data-mood="easy"] { --astro-own: var(--astro-easy); }
+.astro [data-mood="tense"] { --astro-own: var(--astro-tense); }
+.astro [data-mood="joined"] { --astro-own: var(--astro-joined); }
+.astro-tools > :last-child { margin-inline-end: -10px; }
+.astro-brand { display: flex; align-items: center; gap: 9px; font-size: 1.15em; font-weight: 650; letter-spacing: 0.01em; }
+.astro-brand .astro-glyph { width: 24px; height: 24px; color: var(--astro-brass); }
+.astro-tools { display: flex; align-items: center; justify-self: end; gap: 4px; }
+.astro-tools svg { width: 19px; height: 19px; }
+.astro-page { display: grid; flex: 1; grid-template: "brand of tools" 40px "form main main" 1fr / clamp(272px, 19cqi, 400px) minmax(0, 1fr) auto; gap: 12px clamp(24px, 2cqi, 48px); box-sizing: border-box; width: 100%; padding: 10px clamp(24px, 2.2cqi, 56px) 16px; }
+.astro-brand { grid-area: brand; }
+.astro-tools { grid-area: tools; }
+.astro-of { grid-area: of; }
+.astro-panel { grid-area: form; }
+.astro-page > main { grid-area: main; min-width: 0; }
+.astro-panel { align-self: start; padding: 20px 18px; border: 1px solid var(--astro-line); border-radius: 14px; background: var(--astro-raised); }
+.astro-panel form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.astro-send { display: flex; gap: 6px; margin-top: 6px; }
+.astro-send > :first-child { flex: 1; font-weight: 600; }
+.astro-glyph { flex: none; color: var(--astro-own, currentColor); width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.25em; }
+.astro-angle { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.astro abbr { margin-inline-start: 5px; color: var(--astro-tense); font-size: 0.8em; font-weight: 600; text-decoration: none; }
+.astro-none { display: grid; place-items: center; height: 100%; }
+.astro-none > * { grid-area: 1 / 1; }
+.astro-none > .astro-wheel { width: min(100%, 76dvh); }
+.astro-none > div { max-width: 17em; text-align: center; }
+.astro-none h1 { margin: 0; font-size: 1.5em; font-weight: 600; }
+.astro-none p { margin: 8px 0 0; color: var(--astro-muted); text-wrap: balance; }
+.astro-of { display: flex; flex-wrap: wrap; align-items: baseline; align-self: center; gap: 0 18px; min-width: 0; }
+.astro-of h1 { margin: 0; font-size: 1.5em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.astro-of h1 > span { margin-inline-start: 0.25em; color: var(--astro-muted); font-weight: 400; }
+.astro-of p { margin: 0; color: var(--astro-muted); }
+.astro .astro-change { display: none; }
+.astro .astro-tablist > button { padding-inline: 14px; }
+.astro .astro-tablist > [aria-selected="true"] { border-bottom-color: var(--astro-brass); }
+.astro .astro-tabpanel { padding-top: 14px; }
+.astro-both { display: grid; grid-template-columns: minmax(0, 1fr) clamp(336px, 26cqi, 600px); align-items: start; gap: clamp(20px, 2cqi, 48px); }
+.astro-list { font-size: clamp(1em, 0.35em + 0.62cqi, 1.3em); }
+.astro-both .astro-wheel { max-height: var(--astro-high); }
+.astro-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; max-width: var(--astro-high); margin: 4px auto 0; }
+.astro-moods { display: flex; gap: 18px; color: var(--astro-muted); font-size: 0.93em; }
+.astro-under > [role="group"] { display: flex; align-items: center; }
+.astro .astro-under .astro-button { color: var(--astro-muted); font-variant-numeric: tabular-nums; }
+.astro-under .astro-button:not(.astro-icon-button) { min-width: 52px; padding-inline: 4px; }
+.astro-moods > span::before { content: ""; display: inline-block; width: 18px; margin-inline-end: 7px; border-top: 2px solid var(--astro-own); vertical-align: 0.3em; }
+.astro-wheel { display: block; width: 100%; height: auto; border-radius: 14px; touch-action: pan-x pan-y; }
+.astro-wheel[data-close] { background: var(--astro-raised); cursor: grab; touch-action: none; }
+.astro-wheel[data-dragging], .astro-wheel[data-dragging] .astro-planet { cursor: grabbing; }
+.astro-kept, .astro-big { transform: scale(var(--astro-keep, 1)); }
+.astro-turns { transition: transform 1.1s cubic-bezier(0.3, 0, 0.1, 1); }
+.astro-piece { fill: color-mix(in srgb, var(--astro-own) 11%, transparent); stroke: var(--astro-line); }
+.astro-sign { fill: none; stroke: var(--astro-own, currentColor); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.astro-tick { fill: none; stroke: var(--astro-line-strong); opacity: 0.75; }
+.astro-line { fill: none; stroke: var(--astro-line-strong); stroke-width: calc(1.2px * var(--astro-keep, 1)); opacity: 0.8; }
+.astro-fine { stroke: var(--astro-line); stroke-width: calc(1px * var(--astro-keep, 1)); opacity: 1; }
+.astro-axis { stroke: var(--astro-brass); stroke-width: calc(1.8px * var(--astro-keep, 1)); opacity: 1; }
+.astro-wheel text { dominant-baseline: central; text-anchor: middle; font-variant-numeric: tabular-nums; user-select: none; }
+.astro-end { fill: var(--astro-brass); font-size: calc(15px * var(--astro-keep, 1)); font-weight: 600; letter-spacing: 0.04em; }
+.astro-house-number { fill: var(--astro-muted); font-size: calc(14px * var(--astro-keep, 1)); }
+.astro-degree { fill: var(--astro-muted); font-size: calc(15px * var(--astro-keep, 1)); }
+.astro-degree > tspan { fill: var(--astro-tense); font-size: 0.73em; font-weight: 600; }
+.astro-aspect { stroke: var(--astro-own); stroke-linecap: round; pointer-events: none; }
+.astro-planet { cursor: pointer; }
+.astro-press { fill: transparent; }
+.astro-planet[data-on] .astro-press { fill: var(--astro-accent-soft); stroke: var(--astro-own); stroke-width: 1.5; }
+.astro-planet[data-on] .astro-stem { opacity: 1; }
+.astro-planet[data-on] .astro-degree { fill: var(--astro-text); }
+.astro-planet .astro-sign { stroke-width: 2; }
+.astro-stem { fill: none; stroke: var(--astro-own); opacity: 0.7; stroke-width: calc(1px * var(--astro-keep, 1)); }
+.astro-dot { fill: var(--astro-own); }
+.astro-aspect, .astro-planet { transition: opacity 0.2s; }
+.astro-aspect[data-back] { opacity: 0.12; }
+.astro-planet[data-back] { opacity: 0.35; }
+@media (prefers-reduced-motion: reduce) { .astro-turns { transition: none; } }
+.astro-list, .astro-list ul { margin: 0; padding: 0; list-style: none; }
+.astro-list > li + li { border-top: 1px solid var(--astro-line); }
+.astro-list > li > button { display: grid; grid-template-columns: 22px minmax(4.2em, 1fr) 6.8em 3.4em 4em; align-items: center; gap: 0 6px; box-sizing: border-box; width: 100%; min-height: 42px; margin: 0; padding: 6px 10px; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.astro-list > li > button > .astro-glyph { width: 20px; height: 20px; }
+.astro-list b { font-weight: 600; white-space: nowrap; }
+.astro-named { white-space: nowrap; }
+.astro-named > .astro-glyph { margin-inline-end: 6px; }
+.astro-list .astro-angle { text-align: end; }
+.astro-house { color: var(--astro-muted); text-align: end; white-space: nowrap; }
+@media (hover: hover) { .astro-list > li > button:hover { background: var(--astro-accent-soft); } }
+.astro-list > li > button:focus-visible { outline: 2px solid var(--astro-focus); outline-offset: -2px; }
+.astro-list > [data-open] { background: var(--astro-accent-soft); }
+.astro-list > li > ul { padding: 0 10px 10px 42px; }
+.astro-list > li > ul > li { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; align-items: center; padding: 3px 0; }
+.astro-list > li > p { margin: 0; padding: 0 10px 12px 42px; color: var(--astro-muted); }
+.astro-facts { columns: 3 340px; column-gap: 18px; margin-bottom: -18px; }
+.astro-facts .astro-card { height: auto; margin-bottom: 18px; break-inside: avoid; border-radius: 14px; background: var(--astro-raised); }
+.astro-facts h3 { margin: 20px 0 6px; font-size: 1em; font-weight: 600; }
+.astro-table { width: 100%; border-collapse: collapse; }
+.astro-table th { padding: 4px 6px; color: var(--astro-muted); font-size: 0.93em; font-weight: 400; text-align: start; }
+.astro-table td { padding: 6px; border-top: 1px solid var(--astro-line); }
+@container (width < 1120px) { .astro-both { grid-template-columns: minmax(0, 1fr); } .astro-sky { width: 100%; max-width: 620px; margin-inline: auto; } }
+@container (width < 760px) {
+  .astro-page { grid-template: "brand tools" auto "of of" auto "main main" auto "form form" auto / minmax(0, 1fr) auto; align-content: start; gap: 12px; padding: 10px 16px 32px; }
+  .astro-none { height: auto; }
+  .astro-none > .astro-wheel { width: 100%; margin-bottom: -46%; mask-image: linear-gradient(#000 30%, transparent 54%); }
+  .astro-none > div { align-self: end; padding-bottom: 6px; }
+  .astro[data-chart] .astro-panel { display: none; }
+  .astro-of { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 12px; }
+  .astro-of > .astro-change { grid-area: 1 / 2 / 3; }
+  .astro-of h1 { font-size: 1.35em; }
+  .astro .astro-change { display: inline-flex; }
+  .astro .astro-tablist > button { flex: 1; justify-content: center; min-height: 44px; }
+  .astro .astro-tabpanel { padding-top: 12px; }
+  .astro-both { gap: 16px; }
+  .astro-sky > .astro-wheel { width: calc(100% + 20px); margin-inline: -10px; }
+  .astro-big { transform: scale(calc(1.12 * var(--astro-keep, 1))); }
+  .astro-none > .astro-wheel > .astro-inner { display: none; }
+  .astro-wheel:not([data-exact]) .astro-degree { display: none; }
+  .astro-house-number, .astro-end { font-size: calc(18px * var(--astro-keep, 1)); }
+  .astro-degree { font-size: calc(16px * var(--astro-keep, 1)); }
+  .astro-list { margin-inline: -6px; }
+  .astro-list > li > button { min-height: 44px; }
+}
+/* What only astrochart has */
+.astro { color-scheme: light dark; --astro-asteroid: light-dark(#6d4a9c, #bfa3ea); --astro-point: light-dark(#59617c, #a4aac2); --astro-star: light-dark(#8a6420, #e3bd70); }
+.astro[data-scheme="light"] { color-scheme: light; }
+.astro[data-scheme="dark"] { color-scheme: dark; }
+.astro [data-kind="asteroid"] { --astro-own: var(--astro-asteroid); }
+.astro [data-kind="point"] { --astro-own: var(--astro-point); }
+.astro [data-kind="star"] { --astro-own: var(--astro-star); }
+/* Going apart: broken lines, so that it is not only a colour */
+.astro-aspect[data-phase="separating"] { stroke-dasharray: calc(7px * var(--astro-keep, 1)) calc(6px * var(--astro-keep, 1)); }
+.astro-moods > [data-phase]::before { border-top: 2px solid; }
+.astro-moods > [data-phase="separating"]::before { border-top-style: dashed; }
+/* Fixed stars: outside the ring of the signs */
+.astro-star { fill: none; stroke: var(--astro-own); stroke-width: calc(1.4px * var(--astro-keep, 1)); }
+.astro-wheel .astro-star-name { fill: var(--astro-own); font-size: calc(12px * var(--astro-keep, 1)); }
+/* Code to copy, with its button in the corner */
+.astro-code { position: relative; min-width: 0; }
+.astro-code > pre { margin: 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--astro-line); border-radius: 8px; background: var(--astro-raised); font: 0.9em/1.6 ui-monospace, Consolas, Menlo, monospace; tab-size: 2; }
+.astro-code > .astro-button { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+/* What is wrong with the whole chart stands above the tabs, and the wheel gives it that room */
+.astro-page > main > .astro-alert { margin-bottom: 12px; }
+.astro:has(.astro-page > main > .astro-alert) { --astro-high: max(400px, 100dvh - 271px); }
+.astro-panel .astro-check { min-height: 26px; }
+/* Two lists beside the wheel, 17 rows as high as it is. With one of them open they scroll by themselves, and not the page */
+.astro-lists h2 { margin: 14px 0 2px; padding-inline-start: 10px; color: var(--astro-muted); font-size: 0.93em; font-weight: 600; line-height: 20px; }
+.astro-lists h2:first-child { margin-top: 0; }
+@container (width >= 1120px) {
+  .astro-lists { max-height: calc(var(--astro-high) + 42px); overflow-y: auto; scrollbar-width: thin; }
+  .astro-lists .astro-list { font-size: clamp(0.9em, 0.35em + 0.62cqi, 1.1em); }
+  .astro-lists .astro-list > li > button { min-height: clamp(27px, (var(--astro-high) - 35px) / 17, 42px); padding-block: 1px; }
+}
+/* Five marks to explain: they go on in a second line, and the buttons stay beside them */
+.astro-under { flex-wrap: nowrap; align-items: flex-start; max-width: max(var(--astro-high), 580px); }
+.astro-under > [role="group"] { flex: none; }
+.astro-moods { flex-wrap: wrap; gap: 0 13px; padding-top: 6px; font-size: 0.87em; }
+.astro-moods > span { white-space: nowrap; }
+/* Five columns in a narrow card */
+.astro-facts .astro-card { container-type: inline-size; }
+@container (width < 520px) { .astro-table { font-size: 0.9em; } .astro-table :is(th, td) { padding-inline: 3px; } .astro-table .astro-named > .astro-glyph { margin-inline-end: 4px; } }
+@container (width < 760px) {
+  .astro-wheel:not([data-exact]) .astro-star-name { display: none; }
+  .astro-none h1 { font-size: 1.2em; }
+  .astro-panel .astro-check { min-height: 36px; }
+}

@@ -1,7 +1,6 @@
 import { houseOf, inSign, signOf } from "../src/angles.ts";
-import { HOUSE_SYSTEMS } from "../src/types.ts";
+import { HOUSE_SYSTEMS, PLANETS } from "../src/types.ts";
 import type { Aspect, BodyKey, Chart, HouseSystem, PlacedBody } from "../src/types.ts";
-import { PLANETS } from "../src/types.ts";
 import { glyph } from "./glyphs.ts";
 import { esc, when } from "./html.ts";
 import { PLACES } from "./places.ts";
@@ -36,6 +35,10 @@ export interface AppState {
   view?: View | undefined;
   /** What is wrong with the time of the form. */
   clock?: "twice" | "skipped" | undefined;
+  /** Which of the two, when clocks showed it twice. */
+  which?: "first" | "second" | undefined;
+  /** Something else went wrong. */
+  failed?: boolean | undefined;
 }
 
 const ICONS = {
@@ -54,15 +57,16 @@ const select = (id: string, all: readonly (readonly [string, string])[], chosen:
 const check = (name: string, words: string, on: boolean, type = "checkbox", value = "") => `<label class="astro-check"><input type="${type}" name="${name}"${value && ` value="${value}"`}${when(on, "checked")}>${esc(words)}</label>`;
 const alertBox = (kind: "warning" | "error", title: string, hint: string, more = "") => `<div class="astro-alert${kind === "warning" ? " astro-alert-warning" : ""}" role="alert">${icon(kind === "warning" ? "warn" : "wrong")}<div class="astro-alert-text"><strong>${esc(title)}</strong><div>${esc(hint)}</div>${more}</div></div>`;
 
-export function formPart({ lang, form, clock }: AppState): string {
+export function formPart({ lang, form, clock, which = "first", failed }: AppState): string {
   const w = WORDS[lang], at = LANGS.indexOf(lang);
   return `<form aria-label="${esc(w.form)}">`
     + field("date", w.date, `<input class="astro-input astro-md" id="date" name="date" type="date" min="1600-01-01" max="2100-12-31" required value="${esc(form.date)}">`)
     + field("time", w.time, `<input class="astro-input astro-md" id="time" name="time" type="time"${when(!form.noTime, "required")}${when(form.noTime, "disabled")}${when(clock === "skipped", `aria-invalid="true"`)} value="${esc(form.time)}">${check("noTime", w.noTime, form.noTime)}`)
-    + (clock === "twice" ? alertBox("warning", w.twice, w.twiceHint, check("which", w.first, true, "radio", "first") + check("which", w.second, false, "radio", "second")) : clock === "skipped" ? alertBox("error", w.skipped, w.skippedHint) : "")
+    + (clock === "twice" ? alertBox("warning", w.twice, w.twiceHint, check("which", w.first, which === "first", "radio", "first") + check("which", w.second, which === "second", "radio", "second")) : clock === "skipped" ? alertBox("error", w.skipped, w.skippedHint) : "")
     + field("place", w.place, select("place", PLACES.map((p) => [p.key, p.name[at]!] as const), form.place))
     + field("houses", w.houses, select("houses", HOUSE_SYSTEMS.map((s) => [s, w.system[s]] as const), form.houses))
     + `<div class="astro-field" role="group" aria-label="${esc(w.more)}"><span class="astro-label">${esc(w.more)}</span><div class="astro-field-body">${check("asteroids", w.showAsteroids, form.asteroids)}${check("stars", w.showStars, form.stars)}</div></div>`
+    + (failed ? alertBox("error", w.failed, w.failedHint) : "")
     + `<div class="astro-send"><button class="astro-button astro-lg astro-button-primary" type="submit">${esc(w.draw)}</button><button class="astro-button astro-lg astro-button-quiet" type="button" data-do="now">${esc(w.now)}</button></div></form>`;
 }
 
@@ -110,7 +114,7 @@ export function mainPart(state: AppState): string {
       + `<div role="group" aria-label="${esc(w.wheel)}"><button class="astro-button astro-md astro-button-quiet astro-icon-button" type="button" data-do="smaller" aria-label="${esc(w.smaller)}"${when(zoom <= 1, "disabled")}>${icon("minus")}</button><button class="astro-button astro-md astro-button-quiet" type="button" data-do="whole" title="${esc(w.whole)}">${Math.round(zoom * 100)}%</button><button class="astro-button astro-md astro-button-quiet astro-icon-button" type="button" data-do="larger" aria-label="${esc(w.larger)}">${icon("plus")}</button></div></div></div>`
       + `<div class="astro-lists">${listPart(state)}</div></div>`,
     facts: () => factsPart(state),
-    code: () => `<p>${esc(w.codeHint)}</p><div class="astro-code"><pre tabindex="0"><code>${esc(shown.code)}</code></pre><button class="astro-button astro-sm" type="button" data-do="copy">${esc(w.copy)}</button></div>`,
+    code: () => `<p>${esc(w.codeHint)} <a href="https://github.com/jamescw116/astrochart">${esc(w.source)}</a></p><div class="astro-code"><pre tabindex="0"><code>${esc(shown.code)}</code></pre><button class="astro-button astro-sm" type="button" data-do="copy">${esc(w.copy)}</button></div>`,
   };
   return (houses && houses.system !== houses.asked ? alertBox("warning", w.poles, w.polesHint) : "")
     + `<div class="astro-tabbar"><div class="astro-tablist" role="tablist" aria-label="${esc(w.views)}">${TABS.map((t) => `<button type="button" role="tab" id="tab-${t}" aria-controls="panel-${t}" aria-selected="${t === tab}" tabindex="${t === tab ? 0 : -1}">${esc(name[t])}</button>`).join("")}</div></div>`
@@ -122,7 +126,7 @@ export function app(state: AppState): string {
   const { lang, scheme, shown } = state, w = WORDS[lang];
   return `<div class="astro"${when(scheme !== "", `data-scheme="${scheme}"`)}${when(shown !== undefined, "data-chart")}><div class="astro-page">`
     + `<header class="astro-brand">${glyph("star")}${esc(w.title)}</header>`
-    + `<div class="astro-tools"><span class="astro-select"><select class="astro-input astro-md" name="lang" aria-label="${esc(w.language)}">${options(LANGS.map((l) => [l, WORDS[l].lang] as const), lang)}</select>${icon("down")}</span><button class="astro-button astro-md astro-button-quiet astro-icon-button" type="button" data-do="scheme" aria-label="Light / dark">${icon("half")}</button></div>`
+    + `<div class="astro-tools"><span class="astro-select"><select class="astro-input astro-md" name="lang" aria-label="${esc(w.language)}">${options(LANGS.map((l) => [l, WORDS[l].lang] as const), lang)}</select>${icon("down")}</span><button class="astro-button astro-md astro-button-quiet astro-icon-button" type="button" data-do="scheme" aria-label="${esc(w.scheme)}">${icon("half")}</button></div>`
     + (shown ? `<div class="astro-of"><h1>${esc(shown.date)} <span>${esc(shown.time)}</span></h1><p>${esc(shown.place)} · ${esc(shown.zone)}</p><button class="astro-button astro-md astro-change" type="button" data-do="change">${esc(w.change)}</button></div>` : "")
     + `<aside class="astro-panel">${formPart(state)}</aside><main>${mainPart(state)}</main></div></div>`;
 }

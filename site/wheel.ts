@@ -69,7 +69,9 @@ export function wheelInside({ words, chart, chosen, view = WHOLE }: WheelOptions
     }).join("");
     // The two axes on their own: in some house systems no house begins at the midheaven
     houses += ([["ASC", ascendant], ["DSC", ascendant + 180], ["MC", midheaven], ["IC", midheaven + 180]] as const).map(([name, lon]) => {
-      const angle = turn(lon - asc), tilt = (angle * Math.PI) / 180, at = spot(angle, R.ends + 17 * Math.abs(Math.cos(tilt)) + 9 * Math.abs(Math.sin(tilt))), free = taken(angle);
+      const angle = turn(lon - asc), star = chart.stars.map((s) => arc(angle, turn(s.lon - asc))).find((far) => Math.abs(far) < 4);
+      // The name makes room for the mark of a star that stands beside it
+      const named = star === undefined ? angle : angle + (star < 0 ? 4 : -4), tilt = (named * Math.PI) / 180, at = spot(named, R.ends + 17 * Math.abs(Math.cos(tilt)) + 9 * Math.abs(Math.sin(tilt))), free = taken(angle);
       return `<path class="astro-line astro-axis" d="M${xy(angle, R.aspect)}L${free ? `${xy(angle, R.degree - 14)}M${xy(angle, R.body + 17)}L` : ""}${xy(angle, R.band)}M${xy(angle, R.edge)}L${xy(angle, R.edge + 5)}"/><text class="astro-end" x="${at.x}" y="${at.y}">${name}</text>`;
     }).join("");
   }

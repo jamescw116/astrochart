@@ -5,7 +5,7 @@ export const LANGS = ["zh-Hant", "zh-Hans", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 
 export interface Words {
-  title: string; intro: string; language: string; lang: string; source: string;
+  title: string; intro: string; language: string; lang: string; source: string; scheme: string; failed: string; failedHint: string;
   form: string; date: string; time: string; noTime: string; place: string; houses: string; zone: string; more: string; showAsteroids: string; showStars: string; draw: string; now: string; change: string;
   emptyTitle: string; emptyHint: string;
   views: string; tabChart: string; tabFacts: string; tabCode: string;
@@ -23,7 +23,7 @@ const HAN = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十
 
 export const WORDS: Record<Lang, Words> = {
   "zh-Hant": {
-    title: "星盤", intro: "任何時刻的星盤，全部在瀏覽器內計算", language: "語言", lang: "繁體中文", source: "原始碼",
+    title: "星盤", intro: "任何時刻的星盤，全部在瀏覽器內計算", language: "語言", lang: "繁體中文", source: "GitHub 上的原始碼", scheme: "切換深色或淺色", failed: "未能排盤", failedHint: "請檢查日期及網絡，然後再試。",
     form: "起盤資料", date: "日期", time: "時間", noTime: "不知道時間", place: "地點", houses: "宮位制", zone: "時區", more: "顯示項目", showAsteroids: "小行星及計算點", showStars: "恆星", draw: "排盤", now: "此刻", change: "更改",
     emptyTitle: "一個時刻的天空", emptyHint: "填寫日期、時間及地點，便可看到當時的星盤。",
     views: "檢視內容", tabChart: "星盤", tabFacts: "資料", tabCode: "程式碼",
@@ -43,7 +43,7 @@ export const WORDS: Record<Lang, Words> = {
     system: { P: "Placidus", K: "Koch", O: "Porphyry", R: "Regiomontanus", C: "Campanus", E: "等宮制", W: "整宮制" },
   },
   "zh-Hans": {
-    title: "星盘", intro: "任何时刻的星盘，全部在浏览器内计算", language: "语言", lang: "简体中文", source: "源代码",
+    title: "星盘", intro: "任何时刻的星盘，全部在浏览器内计算", language: "语言", lang: "简体中文", source: "GitHub 上的源代码", scheme: "切换深色或浅色", failed: "未能排盘", failedHint: "请检查日期及网络，然后再试。",
     form: "起盘资料", date: "日期", time: "时间", noTime: "不知道时间", place: "地点", houses: "宫位制", zone: "时区", more: "显示项目", showAsteroids: "小行星及计算点", showStars: "恒星", draw: "排盘", now: "此刻", change: "更改",
     emptyTitle: "一个时刻的天空", emptyHint: "填写日期、时间及地点，便可看到当时的星盘。",
     views: "查看内容", tabChart: "星盘", tabFacts: "资料", tabCode: "代码",
@@ -63,7 +63,7 @@ export const WORDS: Record<Lang, Words> = {
     system: { P: "Placidus", K: "Koch", O: "Porphyry", R: "Regiomontanus", C: "Campanus", E: "等宫制", W: "整宫制" },
   },
   en: {
-    title: "Astrochart", intro: "A chart for any moment, worked out in your browser", language: "Language", lang: "English", source: "Source",
+    title: "Astrochart", intro: "A chart for any moment, worked out in your browser", language: "Language", lang: "English", source: "Source on GitHub", scheme: "Light or dark", failed: "The chart could not be drawn", failedHint: "Check the date and the connection, and try again.",
     form: "Moment and place", date: "Date", time: "Time", noTime: "Time not known", place: "Place", houses: "Houses", zone: "Time zone", more: "What to show", showAsteroids: "Asteroids and points", showStars: "Fixed stars", draw: "Draw the chart", now: "Now", change: "Change",
     emptyTitle: "The sky at one moment", emptyHint: "Give a date, a time and a place to see the chart of that moment.",
     views: "What to look at", tabChart: "Chart", tabFacts: "Details", tabCode: "Code",
