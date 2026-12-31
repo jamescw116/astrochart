@@ -16,7 +16,7 @@ const IDS: Record<string, number> = { sun: C.SE_SUN, moon: C.SE_MOON, mercury: C
 let seed = 20261230;
 const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 
-for (const [name, a, b] of [["1600-1800", 2305448, 2378497], ["1800-1900", 2378497, 2415020], ["1900-2030", 2415020, 2462502], ["2030-2100", 2462502, 2488434]] as const) {
+for (const [name, a, b] of [["1600-1800", 2305448, 2378497], ["1800-1900", 2378497, 2415020], ["1900-2030", 2415020, 2462502], ["2030-2100", 2462502, 2488434], ["2101-2200", 2488434, 2524958]] as const) {
   const lines: string[] = [];
   for (const key of [...PLANETS, ...ASTEROIDS, ...POINTS]) {
     let lon = 0, speed = 0, direction = 0, n = 0;
@@ -51,7 +51,7 @@ for (const system of HOUSE_SYSTEMS) for (const [name, low, high] of [["up to 60�
 }
 let axes = 0;
 for (let i = 0; i < 3000; i++) {
-  const tt = -146096 + random() * 182985, dt = s.deltat(tt + J2000), place = { lat: random() * 120 - 60, lon: random() * 360 - 180 }, own = housesAt({ ut: tt - dt, tt }, place, "P"), r = s.houses(tt - dt + J2000, place.lat, place.lon, "P");
+  const tt = -146096 + random() * 219509, dt = s.deltat(tt + J2000), place = { lat: random() * 120 - 60, lon: random() * 360 - 180 }, own = housesAt({ ut: tt - dt, tt }, place, "P"), r = s.houses(tt - dt + J2000, place.lat, place.lon, "P");
   axes = Math.max(axes, Math.abs(arc(own.ascendant, r.data.points[0])), Math.abs(arc(own.midheaven, turn(r.data.points[1]))));
 }
-console.log(`  Ascendant and midheaven from a time, 1600 to 2100: at most ${(axes * 60).toFixed(3)}′`);
+console.log(`  Ascendant and midheaven from a time, 1600 to 2200: at most ${(axes * 60).toFixed(3)}′`);

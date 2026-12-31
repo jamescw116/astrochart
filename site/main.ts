@@ -3,9 +3,11 @@ import "./site.css";
 import { ClockError, HOUSE_SYSTEMS, chartOf, momentOf, offsetAt } from "../src/index.ts";
 import type { BodyKey, HouseSystem } from "../src/index.ts";
 import { lookCloser, moved } from "./closer.ts";
-import { TABS, app, formPart, listPart, mainPart } from "./page.ts";
+import { lastFromText, lastToText } from "./last.ts";
+import { TABS, app, formPart, listPart, mainPart, schemeIcon } from "./page.ts";
 import type { AppState, FormState, Tab } from "./page.ts";
 import { PLACES } from "./places.ts";
+import { textOf } from "./text.ts";
 import { WHOLE, lookAt, turnFrom, turnedBy, wheelInside } from "./wheel.ts";
 import { LANGS, WORDS } from "./words.ts";
 import type { Lang } from "./words.ts";
@@ -13,7 +15,7 @@ import type { Lang } from "./words.ts";
 const root = document.querySelector<HTMLElement>("#app")!;
 const find = <T extends Element>(selector: string) => root.querySelector<T>(selector);
 
-/** Only the language and light or dark are kept in the browser, never a date or a place. */
+/** Kept in this browser alone: the language, light or dark, and what was sent last. Not cookies: those would go to the server with every visit. */
 const memory = {
   get: (key: string) => { try { return localStorage.getItem(`astrochart.${key}`); } catch { return null; } },
   set: (key: string, value: string) => { try { localStorage.setItem(`astrochart.${key}`, value); } catch { /* It is only forgotten then */ } },
@@ -36,17 +38,21 @@ function clockAt(zone: string): { date: string; time: string } {
 }
 
 const kept = memory.get("scheme"), here = PLACES.find((p) => p.zone === Intl.DateTimeFormat().resolvedOptions().timeZone) ?? PLACES[0]!;
+const last = lastFromText(memory.get("last")), night = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => state.scheme === "dark" || (state.scheme === "" && night.matches);
 const state: AppState = {
   lang: firstLang(), scheme: kept === "light" || kept === "dark" ? kept : "", tab: "chart",
-  form: { ...clockAt(here.zone), noTime: false, place: here.key, houses: "P", asteroids: true, stars: true },
+  which: last?.which,
+  form: last?.form ?? { ...clockAt(here.zone), noTime: false, place: here.key, houses: "P", asteroids: true, stars: true },
 };
 /** What the chart that is shown was made from; the form can be ahead of it. */
-let drawn: { form: FormState; which: AppState["which"] } | undefined;
+let drawn: { form: FormState; which: AppState["which"]; keep: boolean } | undefined;
 
 function draw(): void {
   document.documentElement.lang = state.lang;
   document.documentElement.style.colorScheme = state.scheme || "light dark";
   document.title = WORDS[state.lang].title;
+  state.dark = isDark();
   root.innerHTML = app(state);
 }
 const drawForm = () => { find(".astro-panel")!.innerHTML = formPart(state); };
@@ -73,30 +79,22 @@ const zoneText = (ms: number) => {
   const all = Math.abs(ms) / 1000, parts = [Math.floor(all / 3600), Math.floor(all / 60) % 60, Math.round(all % 60)], used = parts[2] ? 3 : parts[1] ? 2 : 1;
   return `UTC${ms < 0 ? "−" : "+"}${parts.slice(0, used).map((v, i) => (i ? String(v).padStart(2, "0") : v)).join(":")}`;
 };
-function codeFor(form: FormState, which: AppState["which"]): string {
-  const place = placeOf(form.place), lines = [`time: "${form.date}T${form.noTime ? "12:00" : form.time}",${form.noTime ? " // the time of day is not known" : ""}`, `zone: "${place.zone}",`];
-  if (which) lines.push(`which: "${which}", // clocks showed this time twice`);
-  if (!form.noTime) lines.push(`place: { lat: ${place.lat}, lon: ${place.lon} },`, `houses: "${form.houses}",`);
-  if (!form.asteroids) lines.push("asteroids: false,");
-  if (!form.stars) lines.push("stars: false,");
-  return `// npm install github:jamescw116/astrochart\nimport { chartOf } from "@jamescw116/astrochart";\n\nconst chart = await chartOf({\n${lines.map((l) => `  ${l}`).join("\n")}\n});\n\nconsole.log(chart.bodies, chart.houses, chart.aspects);`;
-}
-
 let turnOf = 0;
-/** Works out a chart and shows it. When something is wrong with the time, the form says so and the last chart stays. */
-async function calculate(form: FormState, which: AppState["which"], fresh: boolean): Promise<void> {
+/** Works out a chart and shows it. With `keep` it is there again at the next visit. When something is wrong with the time, the form says so and the last chart stays. */
+async function calculate(form: FormState, which: AppState["which"], fresh: boolean, keep: boolean): Promise<void> {
   const mine = ++turnOf, place = placeOf(form.place), local = `${form.date}T${form.noTime ? "12:00" : form.time}`;
   // Without the time of day it is noon, and it does not matter which noon
   const chosen = form.noTime ? "first" : which;
   try {
     const moment = momentOf(local, place.zone, chosen);
-    const chart = await chartOf({ time: moment, houses: form.houses, asteroids: form.asteroids, stars: form.stars, ...(!form.noTime && { place: { lat: place.lat, lon: place.lon } }) });
+    const chart = await chartOf({ time: moment, houses: form.houses, asteroids: form.asteroids, points: form.asteroids, stars: form.stars, ...(!form.noTime && { place: { lat: place.lat, lon: place.lon } }) });
     if (mine !== turnOf) return;
     const before = turnedBy(state.shown?.chart);
     const [y, m, d] = form.date.split("-").map(Number) as [number, number, number], zone = zoneText(offsetAt(moment, place.zone));
     const date = new Intl.DateTimeFormat(state.lang === "en" ? "en-GB" : state.lang, { dateStyle: "long", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
-    state.shown = { date, time: form.noTime ? "" : form.time, place: place.name[LANGS.indexOf(state.lang)]!, zone, chart, code: codeFor(form, which) };
-    drawn = { form, which };
+    state.shown = { date, time: form.noTime ? "" : form.time, clock: { date: form.date, time: form.noTime ? "" : form.time }, place: place.name[LANGS.indexOf(state.lang)]!, zone, at: form.noTime ? undefined : { lat: place.lat, lon: place.lon }, chart };
+    drawn = { form, which, keep };
+    if (keep) memory.set("last", lastToText({ form, which }));
     state.clock = which ? "twice" : undefined;
     state.failed = false;
     if (fresh) { state.view = undefined; state.chosen = undefined; }
@@ -127,7 +125,7 @@ root.addEventListener("submit", (e) => {
   e.preventDefault();
   state.form = readForm(e.target as HTMLFormElement);
   // The first time the form only asks which of the two it was; the answer counts from the next press
-  void calculate(state.form, state.clock === "twice" ? state.which : undefined, true).then(() => { if (state.shown && !state.clock) window.scrollTo({ top: 0 }); });
+  void calculate(state.form, state.clock === "twice" ? state.which : undefined, true, true).then(() => { if (state.shown && !state.clock) window.scrollTo({ top: 0 }); });
 });
 
 root.addEventListener("change", (e) => {
@@ -135,7 +133,7 @@ root.addEventListener("change", (e) => {
   if (field.name === "lang") {
     state.lang = LANGS.find((l) => l === field.value) ?? "en";
     memory.set("lang", state.lang);
-    if (drawn) void calculate(drawn.form, drawn.which, false); else draw();
+    if (drawn) void calculate(drawn.form, drawn.which, false, drawn.keep); else draw();
     return;
   }
   const form = field.form;
@@ -150,7 +148,7 @@ root.addEventListener("change", (e) => {
   } else if (drawn) {
     // How it is shown changes at once, for the moment that is shown
     const { houses, asteroids, stars } = state.form;
-    void calculate({ ...drawn.form, houses, asteroids, stars }, drawn.which, false).then(() => find<HTMLElement>(`form [name="${field.name}"]`)?.focus());
+    void calculate({ ...drawn.form, houses, asteroids, stars }, drawn.which, false, drawn.keep).then(() => find<HTMLElement>(`form [name="${field.name}"]`)?.focus());
   }
 });
 
@@ -175,12 +173,13 @@ const actions: Record<string, (button: HTMLElement) => void> = {
   now: () => {
     state.form = { ...state.form, ...clockAt(placeOf(state.form.place).zone), noTime: false };
     state.which = state.clock = undefined;
-    void calculate(state.form, undefined, true);
+    // Not kept: a look at this moment should not push out what was typed in
+    void calculate(state.form, undefined, true, false);
   },
-  scheme: () => {
-    const dark = state.scheme === "dark" || (state.scheme === "" && matchMedia("(prefers-color-scheme: dark)").matches);
-    state.scheme = dark ? "light" : "dark";
+  scheme: (button) => {
+    state.scheme = isDark() ? "light" : "dark";
     memory.set("scheme", state.scheme);
+    button.innerHTML = schemeIcon(isDark());
     find(".astro")!.setAttribute("data-scheme", state.scheme);
     document.documentElement.style.colorScheme = state.scheme;
   },
@@ -195,7 +194,7 @@ const actions: Record<string, (button: HTMLElement) => void> = {
   whole: () => goTo(WHOLE),
   copy: (button) => {
     const words = WORDS[state.lang];
-    navigator.clipboard.writeText(state.shown?.code ?? "").then(() => { button.textContent = words.copied; setTimeout(() => { button.textContent = words.copy; }, 1600); }, () => {
+    navigator.clipboard.writeText(state.shown ? textOf(words, state.shown) : "").then(() => { button.textContent = words.copied; setTimeout(() => { button.textContent = words.copy; }, 1600); }, () => {
       // Not allowed: then it is marked, to copy by hand
       const code = find(".astro-code code");
       if (code) getSelection()?.selectAllChildren(code);
@@ -227,4 +226,7 @@ root.addEventListener("keydown", (e) => {
   openTab(TABS.at(next % TABS.length)!);
 });
 
+night.addEventListener("change", () => { const button = find('[data-do="scheme"]'); if (button) button.innerHTML = schemeIcon(isDark()); });
+
 draw();
+if (last) void calculate(last.form, last.which, true, true);

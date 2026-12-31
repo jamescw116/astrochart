@@ -10,6 +10,8 @@ test("nothing in a text can become HTML", () => {
 
 test("every language has all the words, and every place a time zone that exists", () => {
   for (const words of Object.values(WORDS)) expect(JSON.stringify(words)).not.toContain('""');
+  expect(new Set(PLACES.map((p) => p.key)).size).toBe(PLACES.length);
+  for (const p of PLACES) expect(p.key).toMatch(/^[a-z-]+$/);
   for (const p of PLACES) expect(() => new Intl.DateTimeFormat("en", { timeZone: p.zone })).not.toThrow();
 });
 

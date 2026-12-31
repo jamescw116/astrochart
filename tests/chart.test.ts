@@ -43,9 +43,9 @@ test("without a place there are no houses, and what is not wanted stays out", as
 });
 
 test("the first and the last day work, and nothing outside", async () => {
-  for (const time of ["1600-01-01T00:00", "1899-12-31T23:59", "1900-01-01T00:00", "2100-12-31T23:59"]) for (const zone of [-12, 14]) expect((await chartOf({ time, zone })).bodies.every((b) => Number.isFinite(b.lon) && Number.isFinite(b.speed)), time).toBe(true);
+  for (const time of ["1600-01-01T00:00", "1899-12-31T23:59", "1900-01-01T00:00", "2100-12-31T23:59", "2101-01-01T00:00", "2200-12-31T23:59"]) for (const zone of [-12, 14]) expect((await chartOf({ time, zone })).bodies.every((b) => Number.isFinite(b.lon) && Number.isFinite(b.speed)), time).toBe(true);
   await expect(chartOf({ time: "1590-01-01T00:00", zone: 0 })).rejects.toThrow(RangeError);
-  await expect(chartOf({ time: "2102-01-01T00:00", zone: 0 })).rejects.toThrow(RangeError);
+  await expect(chartOf({ time: "2202-01-01T00:00", zone: 0 })).rejects.toThrow(RangeError);
   await expect(chartOf({ time: "2000-01-01T00:00" })).rejects.toThrow(TypeError);
   await expect(chartOf({ time: new Date(NaN) })).rejects.toThrow(RangeError);
   await expect(chartOf({ time: new Date(0), place: { lat: 91, lon: 0 } })).rejects.toThrow(RangeError);

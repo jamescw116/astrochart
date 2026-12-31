@@ -1,9 +1,9 @@
 // Makes src/data from the positions of JPL Horizons:
-//   node scripts/pack-asteroids.ts <folder with ceres.txt.gz, pallas.txt.gz, ...>
+//   node scripts/pack-asteroids.ts <folder with ceres.txt.gz, pallas.txt.gz, ...> [folder with the years after it]
 //
 // The files are answers of https://ssd.jpl.nasa.gov/api/horizons.api to one request at a time, with
 //   EPHEM_TYPE=VECTORS CENTER='500@10' START_TIME='1599-12-12' STOP_TIME='2101-03-01' STEP_SIZE='5 d' VEC_TABLE=1 REF_PLANE=FRAME OUT_UNITS=AU-D CSV_FORMAT=YES
-// and COMMAND='1;' '2;' '3;' '4;' and '2060;'. They are not kept here because of their size.
+// for the second folder START_TIME='2101-03-05' STOP_TIME='2201-03-01', and COMMAND='1;' '2;' '3;' '4;' and '2060;'. They are not kept here because of their size.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -12,17 +12,18 @@ import type { AsteroidData } from "../src/asteroids.ts";
 import { ASTEROIDS } from "../src/types.ts";
 import type { AsteroidKey } from "../src/types.ts";
 
-const folder = process.argv[2];
-if (!folder) throw new Error("Which folder has the files of JPL?");
+const folders = process.argv.slice(2);
+if (folders.length === 0) throw new Error("Which folder has the files of JPL?");
 const J2000 = 2451545, STEP = 1e-5;
 const SHAPE: Record<AsteroidKey, [span: number, degree: number]> = { ceres: [200, 8], pallas: [200, 9], juno: [200, 9], vesta: [200, 8], chiron: [1600, 8] };
 /** The day of the change belongs to both, and some days more: light takes time, and speed looks to both sides. */
-const PARTS = [["asteroids-1600", 2305430.5, 2415030.5], ["asteroids-1900", 2415010.5, 2488460.5]] as const;
+const PARTS = [["asteroids-1600", 2305430.5, 2415030.5], ["asteroids-1900", 2415010.5, 2488460.5], ["asteroids-2100", 2488414.5, 2525012.5]] as const;
 
 type Row = [jd: number, x: number, y: number, z: number];
 const rows = Object.fromEntries(ASTEROIDS.map((key) => {
-  const lines = gunzipSync(readFileSync(join(folder, `${key}.txt.gz`))).toString("utf8").split("$$SOE")[1]!.split("$$EOE")[0]!.trim().split("\n");
-  return [key, lines.map((l): Row => { const p = l.split(","); return [Number(p[0]), Number(p[2]), Number(p[3]), Number(p[4])]; })];
+  const all = folders.flatMap((folder) => gunzipSync(readFileSync(join(folder, `${key}.txt.gz`))).toString("utf8").split("$$SOE")[1]!.split("$$EOE")[0]!.trim().split("\n")).map((l): Row => { const p = l.split(","); return [Number(p[0]), Number(p[2]), Number(p[3]), Number(p[4])]; });
+  all.forEach((r, i) => { if (i > 0 && r[0] - all[i - 1]![0] !== 5) throw new Error(`${key} has a gap at ${r[0]}`); });
+  return [key, all];
 })) as Record<AsteroidKey, Row[]>;
 
 const chebyshev = (x: number, degree: number) => { const t = [1, x]; for (let k = 2; k <= degree; k++) t.push(2 * x * t[k - 1]! - t[k - 2]!); return t; };

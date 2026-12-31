@@ -1,2 +1,4 @@
 /* Only what is around the page. Its look is in astrochart.css, which is generated elsewhere: do not change that file here */
 body { margin: 0; font: 15px/1.5 system-ui, sans-serif; }
+/* The chart as text is to be read, not code: Chinese in a font for code looks bad on Windows */
+.astro .astro-code > pre, .astro .astro-code code { font-family: inherit; font-size: 1em; }

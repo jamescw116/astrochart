@@ -18,6 +18,9 @@ export const DEFAULT_DIGNITY_RULES: DignityRules = {
 
 const across = (sign: SignKey): SignKey => SIGNS[(SIGNS.indexOf(sign) + 6) % 12]!;
 
+/** The planet that is at home in a sign, and so rules a house that begins there. */
+export const rulerOf = (sign: SignKey, rules: DignityRules = DEFAULT_DIGNITY_RULES): PlanetKey | undefined => PLANETS.find((key) => rules[key]?.domicile.includes(sign));
+
 /** How a body stands in a sign. Mostly none or one; Mercury in Virgo has two. */
 export function dignitiesOf(key: BodyKey, sign: SignKey, rules: DignityRules = DEFAULT_DIGNITY_RULES): Dignity[] {
   const own = rules[key as PlanetKey];

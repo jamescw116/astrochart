@@ -21,6 +21,11 @@ test("a day that never was, and half an hour of summer time", () => {
   expect(at("2024-04-07T01:45", "Australia/Lord_Howe")).toHaveLength(2);
 });
 
+test("British Columbia stays on summer time from 2026", () => {
+  expect(at("2025-12-15T12:00", "America/Vancouver")).toEqual(["2025-12-15T20:00:00"]);
+  expect(at("2026-12-15T12:00", "America/Vancouver")).toEqual(["2026-12-15T19:00:00"]);
+});
+
 test("hours ahead of UTC in place of a zone", () => {
   expect(at("2000-01-01T00:00", 5.5)).toEqual(["1999-12-31T18:30:00"]);
   expect(() => at("2000-01-01T00:00", Number.NaN)).toThrow(RangeError);
@@ -38,5 +43,5 @@ test("no days or hours that do not exist", () => {
 });
 
 test("delta T has no jumps where its formulas meet", () => {
-  for (let year = 1601; year <= 2100; year++) expect(Math.abs(deltaT(year) - deltaT(year - 1e-6)), String(year)).toBeLessThan(0.7);
+  for (let year = 1601; year <= 2200; year++) expect(Math.abs(deltaT(year) - deltaT(year - 1e-6)), String(year)).toBeLessThan(0.7);
 });

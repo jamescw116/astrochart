@@ -3,7 +3,7 @@ import { AstroTime } from "astronomy-engine";
 const DAY = 86400000, J2000 = Date.UTC(2000, 0, 1, 12);
 
 /** The years this package was made and compared for. */
-export const FIRST_YEAR = 1600, LAST_YEAR = 2100;
+export const FIRST_YEAR = 1600, LAST_YEAR = 2200;
 
 /** Why a time on a clock does not say one moment. */
 export class ClockError extends Error {
